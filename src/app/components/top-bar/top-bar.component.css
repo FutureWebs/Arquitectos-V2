@@ -39,3 +39,18 @@
 .btn-glass.btn-menu:active:not(:disabled) {
   transform: scale(0.95);
 }
+
+/* --- MODO EMBEBIDO --- */
+/* Las esquinas de arriba son del showroom: el botón volver sale del top-left
+   (cuadrado 80×80 libre) y queda fijo abajo a la izquierda. */
+.back-embebido {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 101;
+}
+
+/* Sin grupo derecho no hace falta reservar nada del layout */
+.top-bar-embebido {
+  pointer-events: none;
+}

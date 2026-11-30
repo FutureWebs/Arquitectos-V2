@@ -1,11 +1,12 @@
 import {Component, Input, Output, EventEmitter, ElementRef, ViewChild, SimpleChanges} from '@angular/core';
 import {Apartment, Floor} from '../../models/building.models';
-import {MatIconModule} from '@angular/material/icon';
+import {codigoDeUnidad} from '../../models/embed-protocol';
+import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   selector: 'app-edificio-overlay',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [TranslatePipe],
   templateUrl: './edificio-overlay.component.html',
   styleUrls: ['./edificio-overlay.component.css']
 })
@@ -35,12 +36,14 @@ export class EdificioOverlay {
   }
 
   deptoNumero(apto: Apartment): string {
-    // Prioriza el número que manda la web padre (iframe); si no, el de nuestro id
-    const externo = apto.externo?.numero;
-    if (externo !== undefined && externo !== null && `${externo}` !== '') {
-      return `${externo}`;
-    }
-    return apto.id.split('-Apto-')[1] || apto.id;
+    // Rótulo = código de Skale On (protocolo 2.0): el campo `code` de data.json
+    // o, si falta, el derivado `piso-número` (mismo formato histórico del plano).
+    return codigoDeUnidad(this.floorData, apto);
+  }
+
+  /** Ancho de la píldora del badge según el largo del código (mín. el ancho clásico). */
+  anchoBadge(apto: Apartment): number {
+    return Math.max(76, this.deptoNumero(apto).length * 8 + 44);
   }
 
 

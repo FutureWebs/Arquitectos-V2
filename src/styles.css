@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+/* Sin Google Fonts: Material Icons no se usa en ningún template y las fuentes
+   reales (Inter, JetBrains Mono) van empaquetadas en public/fonts/ — ver
+   src/index.html. Fuera de esto, cero conexiones a terceros. */
 
 /* ============================================================
    Tokens del sistema visual (dark luxury + oro champagne)
@@ -48,8 +50,10 @@
   --color-warn-surface: rgba(251, 191, 36, 0.18);
   --color-danger: #f87171;
   --color-danger-surface: rgba(248, 113, 113, 0.16);
+  /* Paleta de estados Skale On: verde, ámbar, gris y rojo */
   --color-available: #4ade80;
   --color-reserved: #fbbf24;
+  --color-sold: #9ca3af;
   --color-unavailable: #f87171;
   --color-sold: #8c8fa3;
 

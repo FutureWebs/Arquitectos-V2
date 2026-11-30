@@ -1,41 +1,33 @@
-# Guía de integración — Recorrido 360 (Angular) dentro de la web del cliente (React)
+# Guía de integración — Recorrido 3D (Angular) dentro del showroom Skale On (React)
 
-> **Audiencia**: equipo de React (cliente) + equipo Angular (nosotros).
-> **Objetivo**: que el recorrido 360 viva dentro de la web del cliente en un `<iframe>`,
-> y que al tocar un departamento **el modal que se abra sea el del cliente (React)**,
-> alimentado con la información verídica de su base de datos.
+> **Protocolo 2.0** (ver `docs/new-changes.md` para el pedido completo del equipo de React).
+> Versión del sobre: `version: "2.0"`. Skale On elige cómo interpretar el primer
+> mensaje según este campo, así que este cambio no requiere coordinar el día.
 
 ---
 
 ## 0. Resumen en 30 segundos
 
-```
-┌────────────────────────── Web del cliente (React) ──────────────────────────────┐
-│                                                                                 │
-│   ┌─────────────── <iframe> ───────────────────┐   postMessage                 │
-│   │  Recorrido 360 (Angular, desplegado en      │ ◀── CONFIG { deptos:[...] }   │
-│   │  futurewebs.github.io/Arquitectos)          │ ──▶ APP_READY                 │
-│   │                                              │ ──▶ DEPTO_SELECTED {depto}   │
-│   │  badges: "1-11" ●rojo = VENDIDO (del padre)  │                              │
-│   └──────────────────────────────────────────────┘                              │
-│                                                     al recibir DEPTO_SELECTED:  │
-│                                                   → abre el MODAL del cliente  │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+- Mecanismo: `window.postMessage` + evento `message`. Sobre común:
+  `{ source, type, version, payload }` con `version: "2.0"`.
+- **Todo pasa por el código de Skale On** (el de la lista de precios): es el
+  identificador de la unidad, el rótulo visible en el plano y la clave del CONFIG.
+- Tres mensajes:
 
-**Tecnología de conexión**: `window.postMessage()` + evento `'message'`
-(único mecanismo estándar que permite comunicación **bidireccional, en tiempo real
-y segura entre orígenes distintos**).
+  | Mensaje | Dirección | Cuándo | Payload |
+  |---|---|---|---|
+  | `APP_READY` | 3D → showroom | Cuando la primera imagen ya está en pantalla | `{ units: ["1-1", "1-2"] }` |
+  | `CONFIG` | showroom → 3D | Al recibir `APP_READY` y con cada cambio de disponibilidad | `{ units: [{ code, status }] }` |
+  | `UNIT_SELECTED` | 3D → showroom | Al tocar una unidad (polígono o rótulo) | `{ code: "1-11" }` |
 
-| | Origen |
-|---|---|
-| Web hija (Angular, nuestra) | `https://futurewebs.github.io` |
-| Web padre (React, cliente) | `https://singapur-tower.skaleon.ai` |
-
-Alternativas **descartadas** (no sirven para dos orígenes distintos):
-`BroadcastChannel` / `SharedWorker` / `localStorage` (solo mismo origen),
-`CustomEvent` (solo misma ventana), parámetros de URL (unidireccional y sin tiempo real),
-WebRTC/WebSockets (sobreingeniería).
+- El `CONFIG` es **completo y reemplaza al anterior**: una unidad que no viene
+  se ve `UNAVAILABLE` (rojo). Sin Firestore en modo embebido.
+- Estados: `AVAILABLE` verde · `RESERVED` ámbar · `SOLD` gris · `UNAVAILABLE` rojo.
+  Un status desconocido se toma como `UNAVAILABLE`.
+- Orígenes: solo se acepta mensaje de `window.parent` con origen en la allowlist
+  (`https://*.skaleon.ai` en producción; ver §5). Las respuestas usan ese origen
+  validado como `targetOrigin` — **nunca `*`** (excepto `APP_READY`, que aún no
+  conoce al padre y no lleva datos de nadie).
 
 ---
 
@@ -43,367 +35,275 @@ WebRTC/WebSockets (sobreingeniería).
 
 | Archivo | Rol |
 |---|---|
-| `src/app/models/embed-protocol.ts` | **Contrato completo**: interfaces de los mensajes (`MensajeEmbed`, `DeptoExterno`, `DeptoSeleccionado`), constantes (`TIPO_MENSAJE`, `SOURCE_HIJA`, `PROTOCOLO_VERSION`), fabricadores (`mensajeAppReady()`, `mensajeDeptoSelected()`) y guards (`esMensajeEmbed()`, `esConfigMsg()`, `claveDepto()`, `numeroDeId()`) |
-| `src/app/services/parent-bridge.service.ts` | **El puente**: escucha `message`, valida origen+forma, aplica el `CONFIG` a los pisos (`parchearDeptos()`), emite `APP_READY` (`avisarListo()`) y `DEPTO_SELECTED` (`notificarDepto()`) |
-| `src/app/components/main/main.component.ts` | Orquesta: en `ngOnInit()` llama a `avisarListo()`; los2 `effect()` aplican/repintan el `CONFIG`; `onDeptoClick(apto)` decide que el clic se notifica al padre (**no abre modal local**) |
-| `src/app/components/edificio-overlay/*.html` | Los SVG de deptos y sus badges emiten `apartmentSelected` al hacer clic |
-| `src/environments/environment.ts` / `.prod.ts` | `embed.parentOrigin` (targetOrigin al enviar) y `embed.allowedOrigins` (orígenes aceptados al recibir) |
-| `angular.json` | `fileReplacements` en `production` → el build de deploy usa `environment.prod.ts` (estricto) |
-| `public/home/index.html` | Stub: `https://futurewebs.github.io/Arquitectos/home` redirige a la raíz de la app (GH Pages no tiene fallback SPA) |
-| `docs/embed-protocol.md` | Este documento |
+| `src/app/models/embed-protocol.ts` | **El contrato**: tipos, guards de validación, constructores de mensajes, mapeo de estados (`estadoInterno`), códigos (`codigoDeUnidad`, `codigosDibujados`) |
+| `src/app/services/parent-bridge.service.ts` | **El puente**: listener de `message`, validación de origen, `avisarListo()` (APP_READY), `notificarUnidad()` (UNIT_SELECTED), `aplicarConfig()` (reemplazo total) |
+| `src/app/components/main/main.component.ts` | Effects: aplica el CONFIG cuando llega o cuando cargan los pisos; envía `APP_READY` al pintar la primera imagen; `onDeptoClick` → `UNIT_SELECTED` |
+| `src/app/models/building.models.ts` | `Apartment.code?` (código Skale On) y `estado: EstadoUnidad` (4 estados) |
+| `src/app/data/data.json` | Fuente de los códigos: campo `code` en cada unidad (207 en el edificio de muestra) |
+
+Fuera de modo embebido (abierta sola) la app no manda ni recibe nada: `avisarListo`
+y `notificarUnidad` hacen `return` si `window.parent === window`.
 
 ---
 
 ## 2. Secuencia de vida (handshake)
 
 ```
-1. React monta el <iframe src=".../Arquitectos/home">
-2. Angular carga y, en ngOnInit, envía:
-      Angular ── { type: "APP_READY" } ──────────────────▶ React
-3. React responde con la info de TODOS sus deptos:
-      Angular ◀── { type: "CONFIG", deptos: [...] } ────── React
-4. Angular pinta los badges con esa info (estado → color del punto,
-   número → etiqueta "P-N")
-5. El usuario toca un depto (SVG o badge):
-      Angular ── { type: "DEPTO_SELECTED", depto: {...} } ─▶ React
-6. React abre SU modal con payload.depto
-7. (Opcional) Cuando cambien estados/precios, React reenvía CONFIG
-   → es idempotente, Angular lo vuelve a aplicar y repinta
+3D (Angular)                         Showroom (React)
+────────────────                     ────────────────
+carga → primera imagen en pantalla
+   ── APP_READY {units:[...]} ──▶    (registra el origen de la hija)
+                                    ◀── CONFIG {units:[{code,status}]} ──
+pinta los 4 estados (reemplazo total)
+   ...
+usuario toca una unidad
+   ── UNIT_SELECTED {code} ──▶       abre SU ficha de la unidad
+                                    (si cambió la disponibilidad:
+                                     ◀── nuevo CONFIG ──
+                                     repinta sin recargar)
 ```
 
-**Importante sobre el orden**: si React envía `CONFIG` apenas crea el iframe
-(sin esperar `APP_READY`), Angular también lo aplica (el listener ya está
-registrado antes del primer render). Si `CONFIG` llegara *antes* de que Angular
-termine de cargar los pisos, el `effect` lo aplica en cuanto los datos estén
-listos. **Se puede enviar `CONFIG` las veces que haga falta.**
+Reglas de timing:
+
+- `APP_READY` se envía **una sola vez**, cuando la primera imagen está en
+  pantalla (no en `ngOnInit`). El showroom muestra su propia carga hasta ese
+  momento (y puede ofrecer reintento a los 20 s).
+- El `CONFIG` **puede llegar antes de que carguen los pisos**: se aplica cuando
+  estén (el effect vigila ambas señales). Puede llegar varias veces: cada uno
+  reemplaza al anterior por completo.
 
 ---
 
 ## 3. Mensaje por mensaje
 
-### 3.1 `APP_READY` — Angular → React
-
-"Notificación de que la hija está lista para recibir datos."
+### 3.1 `APP_READY` — 3D → showroom
 
 ```json
 {
   "source": "torre-angular",
   "type": "APP_READY",
-  "version": "1.0",
-  "payload": null
+  "version": "2.0",
+  "payload": { "units": ["1-1", "1-2", "1-3"] }
 }
 ```
 
-- **Cuándo se emite**: en `ngOnInit()` del `MainComponent`, vía `ParentBridgeService.avisarListo()`.
-- **Solo si hay padre**: si `window.parent === window` (la web abierta sola) no se emite nada.
-- **Recomendación**: React debe responder con `CONFIG` **siempre** que reciba `APP_READY`.
+- `payload.units`: **todos los códigos dibujados** (207 en la muestra). Sirve
+  para que el showroom controle que no falte ninguno contra su lista de precios.
+- `targetOrigin`: `*` (permitido por el contrato para este mensaje: todavía no
+  se conoce al padre y no lleva datos de nadie).
+- Construcción: `mensajeAppReady(codigos)` · envío: `bridge.avisarListo(codigos)`.
 
----
-
-### 3.2 `CONFIG` — React → Angular (lo que RECIBIMOS)
-
-"La información verídica de cada departamento." Angular lo usa para pintar los badges.
+### 3.2 `CONFIG` — showroom → 3D (lo que RECIBIMOS)
 
 ```json
 {
-  "source": "cliente-react",
+  "source": "skaleon-showroom",
   "type": "CONFIG",
-  "version": "1.0",
+  "version": "2.0",
   "payload": {
-    "deptos": [
-      {
-        "dbId": "65f2a9c8e4b1a3001f9d2c10",
-        "piso": 1,
-        "numero": 11,
-        "estado": "VENDIDO",
-        "titulo": "Apto-11",
-        "disponibilidadText": "Vendido",
-        "tipologia": "2 Ambientes",
-        "precio": 185000
-      },
-      {
-        "dbId": "65f2a9c8e4b1a3001f9d2c11",
-        "piso": 7,
-        "numero": 5,
-        "estado": "RESERVADO"
-      }
+    "units": [
+      { "code": "1-11", "status": "AVAILABLE" },
+      { "code": "1-12", "status": "RESERVED" },
+      { "code": "1-14", "status": "SOLD" },
+      { "code": "1-1",  "status": "UNAVAILABLE" }
     ]
   }
 }
 ```
 
-#### Campos de cada depto (`DeptoExterno`)
+#### Validación (antes de usar cualquier dato)
 
-| Campo | Tipo | Requerido | Qué hace en Angular |
-|---|---|---|---|
-| `dbId` | `string` | ✅ | Id en la DB del cliente. Se **guarda** (`apto.externo.dbId`) y se **devuelve en `DEPTO_SELECTED`** para que React ubique su registro sin buscar. |
-| `piso` | `number \| string` | ✅ | **Clave de match 1**: se compara con `Floor.nombre` (nuestros pisos `1..21`). |
-| `numero` | `number \| string` | ✅ | **Clave de match 2**: se compara con el número de nuestro `id` (`P1-Apto-11` → `11`). Además, **es el número que se muestra en el badge**: la etiqueta se arma como `piso-numero` → `"1-11"` (método `deptoNumero()` del overlay). |
-| `estado` | `"DISPONIBLE" \| "RESERVADO" \| "VENDIDO"` | ✅ | **Colorea el badge**: se convierte en la clase `apto-badge disponible/reservado/vendido` → el punto circular queda **verde `#4ade80` / ámbar `#fbbf24` / rojo `#f87171`**. También afecta el cursor del path (`vendido` = `not-allowed`). Si el valor no es uno de los3 válidos, **se ignora** y se conserva el estado local. |
-| `titulo` | `string` | – | Se guarda en `datosEstaticos.titulo`. Hoy **no tiene UI** (se eliminó el modal local de deptos en la rama experimental); queda en el modelo por si se necesita. |
-| `disponibilidadText` | `string` | – | Se guarda en el depto (mismo caso: sin UI actual). |
-| `tipologia` | `string` | – | Se guarda en el depto (sin UI actual). |
-| *(campos extra)* | – | – | Cualquier campo adicional que manden se ignora sin romper nada (el modelo es extensible). |
+`esConfigMsg()` en `embed-protocol.ts` rechaza el mensaje **entero** si:
 
-#### Lógica de match y fallback (importante)
+- `type !== 'CONFIG'`, o
+- `payload.units` no es un array, o
+- alguna unidad no tiene la forma `{ code: string (1..30), status: string }`.
 
-- El match es **`piso` + `numero`**. Ejemplo: `piso: 1, numero: 11` → nuestro depto `P1-Apto-11`.
-- **Si un depto no viene en el `CONFIG`, conserva sus datos locales** (`data.json` + estados de Firestore). Es decir: pueden mandar **solo** los deptos que quieran sobreescribir, no hace falta la lista completa.
-- **Sin `CONFIG`** (React no lo envió / red caída): la web funciona normal con sus datos locales — los badges nunca quedan vacíos.
-- El `CONFIG` se reaplica **automáticamente** si Firestore actualiza los pisos (los overrides del padre siempre tienen prioridad).
-- Dónde ocurre: `ParentBridgeService.parchearDeptos()` (match + pisa campos) y los `effect()` de `MainComponent` (aplica + refresca el piso visible para repintar).
+Un `status` fuera de los cuatro válidos **no rechaza**: se toma como
+`UNAVAILABLE` (regla del contrato, ver `estadoInterno()`).
 
----
+#### Lógica de reemplazo total (importante)
 
-### 3.3 `DEPTO_SELECTED` — Angular → React (lo que ENVIAMOS)
+`aplicarConfig(pisos, units)` recorre **todas** nuestras unidades:
 
-"El usuario tocó un departamento." Angular **no** abre ningún modal (fue eliminado);
-solo notifica.
+1. Si su código está en el `CONFIG` → pinta el estado mapeado.
+2. Si **no** está → `NO_DISPONIBLE` (rojo).
+
+No hay estados heredados del JSON ni de Firestore en embebido: el `CONFIG` es
+toda la verdad. Es idempotente: si Firestore reemplaza los pisos, el effect del
+`MainComponent` vuelve a llamarlo y el `CONFIG` se re-aplica entero.
+
+Mapeo (`estadoInterno`):
+
+| Protocolo | Interno | Color |
+|---|---|---|
+| `AVAILABLE` | `DISPONIBLE` | verde `#4ade80` |
+| `RESERVED` | `RESERVADO` | ámbar `#fbbf24` |
+| `SOLD` | `VENDIDO` | gris `#9ca3af` |
+| `UNAVAILABLE` / desconocido | `NO_DISPONIBLE` | rojo `#f87171` |
+
+### 3.3 `UNIT_SELECTED` — 3D → showroom (lo que ENVIAMOS)
 
 ```json
 {
   "source": "torre-angular",
-  "type": "DEPTO_SELECTED",
-  "version": "1.0",
-  "payload": {
-    "depto": {
-      "dbId": "65f2a9c8e4b1a3001f9d2c10",
-      "id": "P1-Apto-11",
-      "piso": "1",
-      "numero": "11",
-      "titulo": "Apto-11",
-      "estado": "VENDIDO",
-      "badge": "1-11"
-    }
-  }
+  "type": "UNIT_SELECTED",
+  "version": "2.0",
+  "payload": { "code": "1-11" }
 }
 ```
 
-| Campo | Origen | Para qué le sirve a React |
-|---|---|---|
-| `dbId` | El que mandaron en `CONFIG` (si lo hubo) | Buscar el registro en su DB **sin parsing de ids** |
-| `id` | Nuestro id interno (`"P{piso}-Apto-{n}"`) | Correlación/debug con nuestro lado |
-| `piso` | `datosEstaticos.piso` | Número de piso como string (`"1"`) |
-| `numero` | `externo.numero` o el de nuestro id | Número de depto como string (`"11"`) |
-| `titulo` | `datosEstaticos.titulo` | Nombre a mostrar en su modal |
-| `estado` | `estado` vigente (el del CONFIG si llegó) | Pintar disponibilidad en su modal |
-| `badge` | Concatenación `piso-numero` | La etiqueta exacta que ve el usuario en el plano (`"1-11"`) |
+- Se envía al tocar el **polígono o el rótulo** de la unidad.
+- Solo el código: sin precios, sin estados, sin datos extra (regla: "el 3D no
+  manda precios ni estados").
+- `targetOrigin`: el origen validado aprendido del `CONFIG` recibido. Si aún no
+  llegó ningún mensaje válido del padre, **no se envía** (no hay destino
+  validado).
+- La hija **no abre nada propio** al tocar: el showroom abre SU ficha.
+- Construcción: `mensajeUnitSelected(code)` · envío: `bridge.notificarUnidad(code)`.
 
-**Desde dónde se emite** (cadena completa en nuestro código):
+### 3.4 `FOCUS_UNIT` (deseable, pendiente)
 
-```
-clic en el path SVG o en el badge (edificio-overlay.component.html)
-  → (click)="apartmentSelected.emit(apto)"
-  → MainComponent.onDeptoClick(apto)                    [main.component.ts:450]
-  → ParentBridgeService.notificarDepto(apto)            [parent-bridge.service.ts:59]
-  → window.parent.postMessage(mensajeDeptoSelected(...), parentOrigin)
-```
-
-**Condiciones**: solo se emite si `window.parent !== window` (modo embebido).
-En la web abierta sola, el clic **no hace nada** (no hay modal local).
-
-**Cuándo se dispara**: en cualquier estado de la app donde se vean los deptos
-(plano del piso dentro del recorrido, cualquier piso 1..21).
+Showroom → 3D: `{ code }` → abrir ese piso y resaltar la unidad. **Todavía no
+implementado** — está previsto como paso posterior.
 
 ---
 
 ## 4. Qué tienen que hacer los chicos de React (paso a paso)
 
-### 4.0 Requisitos previos
-- [ ] Nuestra web responde: `https://futurewebs.github.io/Arquitectos/home`
-      (también sirve `https://futurewebs.github.io/Arquitectos/`, redirige a `/home`).
-- [ ] Su CSP **no** bloquea el iframe (`frame-ancestors` debe incluir su propio dominio;
-      GH Pages no envía `X-Frame-Options`, eso está verificado de nuestro lado).
-- [ ] Definir `targetOrigin`/`e.origin` con los orígenes exactos (nunca `'*'` en producción).
-
 ### 4.1 Registrar el listener ANTES de crear el iframe
-Si crean el iframe primero y suscriben `message` después, pueden perderse el
-`APP_READY`. Suscriban primero (o manejen ambos órdenes — nuestro lado también
-soporta recibir `CONFIG` sin `APP_READY`).
+
+Si no, pueden perderse el `APP_READY`.
 
 ### 4.2 Ejemplo completo (React + TypeScript)
 
 ```tsx
-import { useEffect, useRef, useState } from 'react';
+useEffect(() => {
+  const onMessage = (e: MessageEvent) => {
+    // Origen validado (su allowlist) + forma del sobre
+    if (!esOrigenAutorizado(e.origin)) return;
+    const msg = e.data;
+    if (!msg || typeof msg !== 'object' || msg.version !== '2.0') return;
 
-const HIJA_ORIGIN = 'https://futurewebs.github.io';
-// En desarrollo con el harness local: 'http://localhost:4300'
+    if (msg.type === 'APP_READY') {
+      // msg.payload.units = códigos dibujados por el 3D (control opcional)
+      enviarConfig();                 // CONFIG completo con su estado actual
+    }
 
-type DeptoSeleccionado = {
-  dbId?: string;
-  id: string;
-  piso: string;
-  numero: string;
-  titulo: string;
-  estado: string;
-  badge: string;
-};
-
-export function Recorrido360() {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [depto, setDepto] = useState<DeptoSeleccionado | null>(null);
-  const [modalAbierto, setModalAbierto] = useState(false);
-
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      // 1) Validar SIEMPRE el origen
-      if (e.origin !== HIJA_ORIGIN) return;
-
-      const msg = e.data;
-      if (!msg || typeof msg.type !== 'string') return;
-
-      // 2) La hija está lista → mandar la info verídica de los deptos
-      if (msg.type === 'APP_READY') {
-        e.source?.postMessage(
-          {
-            source: 'cliente-react',
-            type: 'CONFIG',
-            version: '1.0',
-            payload: { deptos: deptosDeMiBase },   // mapear su modelo (ver 4.3)
-          },
-          HIJA_ORIGIN                                 // targetOrigin exacto
-        );
-      }
-
-      // 3) Tocaron un depto en el plano → abrir NUESTRO modal
-      if (msg.type === 'DEPTO_SELECTED') {
-        setDepto(msg.payload.depto);
-        setModalAbierto(true);
-      }
-    };
-
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, []);
-
-  return (
-    <>
-      <iframe
-        ref={iframeRef}
-        src="https://futurewebs.github.io/Arquitectos/home"
-        title="Recorrido 360"
-        allow="fullscreen"
-        style={{ width: '100%', height: '100%', border: 0 }}
-      />
-      {modalAbierto && depto && <MiModal depto={depto} onClose={() => setModalAbierto(false)} />}
-    </>
-  );
-}
-```
-
-### 4.3 Mapear su modelo → `DeptoExterno`
-
-```ts
-// Ejemplo: su colección de deptos (ajustar a su modelo real)
-function aDeptoExterno(d: MiDepto) {
-  return {
-    dbId: d.id,                 // su id de DB (obligatorio)
-    piso: d.piso,               // número de piso   (obligatorio)
-    numero: d.numero,           // número de depto  (obligatorio)
-    estado: d.estado,           // 'DISPONIBLE' | 'RESERVADO' | 'VENDIDO'
-    titulo: d.nombre,           // opcional
-    // opcionales:
-    tipologia: d.tipologia,
-    precio: d.precio,
+    if (msg.type === 'UNIT_SELECTED') {
+      abrirFichaUnidad(msg.payload.code);   // su modal, con SU modelo
+    }
   };
-}
+
+  window.addEventListener('message', onMessage);
+  return () => window.removeEventListener('message', onMessage);
+}, []);
+
+const enviarConfig = () => {
+  iframeRef.current?.contentWindow?.postMessage(
+    {
+      source: 'skaleon-showroom',
+      type: 'CONFIG',
+      version: '2.0',
+      payload: {
+        units: unidades.map(u => ({ code: u.code, status: u.status })),
+      },
+    },
+    ORIGEN_3D   // https://3d.estudio.com — nunca '*'
+  );
+};
 ```
 
-> ⚠️ **Regla de match**: `piso` + `numero` deben coincidir con la numeración real
-> del proyecto (pisos 1..21; deptos 1..17 en pisos 1-6, 1..7 en pisos 7-21).
-> Si mandan solo algunos deptos, el resto se queda con nuestros datos locales.
+### 4.3 Mapear su modelo → `units`
+
+`code` = su código de lista de precios, tal cual (hasta 30 caracteres). En el
+edificio de muestra coincide con `piso-número` (`"1-11"`), que es además el
+rótulo del plano. `status`: su estado en los cuatro valores del contrato.
 
 ### 4.4 Reenviar `CONFIG` cuando cambien datos
-`CONFIG` es **idempotente**: cada vez que cambien estados/precios en su DB,
-pueden volver a mandarlo con el mismo formato y los badges se repintan.
+
+Cada `CONFIG` reemplaza al anterior **entero**: manden siempre la lista completa
+de unidades, no solo los cambios.
 
 ### 4.5 Casos borde a contemplar
-| Caso | Comportamiento |
-|---|---|
-| El usuario toca un depto **sin** que haya llegado `CONFIG` | Se envía `DEPTO_SELECTED` igualmente (con la info local que tengamos); su `dbId` puede venir vacío → usar `id`/`piso`/`numero` como fallback |
-| El iframe carga pero React no mandó `CONFIG` | La app funciona con sus datos locales |
-| Varios iframes / otras ventanas | Angular **solo** acepta mensajes cuyo `event.source === window.parent` |
-| `estado` inválido en `CONFIG` | Se ignora ese campo y se conserva el estado local |
+
+- El `CONFIG` puede llegar antes de que el 3D pinte el primer piso → se aplica
+  cuando cargue.
+- Unidades que no existen en el 3D → se ignoran (match por código).
+- Unidades del 3D ausentes en su `CONFIG` → se verán `UNAVAILABLE`.
 
 ---
 
 ## 5. Nuestra configuración (referencia)
 
-```ts
-// src/environments/environment.prod.ts  (build de deploy)
-embed: {
-  parentOrigin: "https://singapur-tower.skaleon.ai",          // targetOrigin al enviar
-  allowedOrigins: ["https://singapur-tower.skaleon.ai"],       // orígenes aceptados
-}
+La validación vive en `src/app/models/embed-origins.ts` (`esOrigenAutorizado`)
+y la config en `src/environments/environment*.ts`:
 
-// src/environments/environment.ts  (desarrollo / harness local)
-embed: {
-  parentOrigin: "*",
-  allowedOrigins: ["https://singapur-tower.skaleon.ai", "http://localhost:4400", "http://localhost:4200"],
-}
-```
+- **Producción**: `allowedPatterns: ["https://*.skaleon.ai"]` + lista exacta
+  vacía. Sin orígenes localhost.
+- **Desarrollo**: mismo wildcard + `http://localhost:5173` (showroom dev de
+  Skale On), `http://localhost:4400` (nuestro arnés) y `http://localhost:4200`
+  (ng serve).
 
-`angular.json` → `configurations.production.fileReplacements` reemplaza
-`environment.ts` por `environment.prod.ts` **solo en el build de producción**
-(`npm run build`, el que usa el workflow de GitHub Pages).
-
----
+El wildcard parsea la URL (no es un suffix-match ingenuo): exige protocolo
+`https:`, forma canónica de origin (sin path/credenciales/puerto) y hostname
+con sufijo `.skaleon.ai` **con el punto inicial** — así `evillskaleon.ai`,
+`skaleon.ai.evil.com` o `evil.com/?x=skaleon.ai` no matchean jamás.
+La verificación de los 24 casos límite: `node --experimental-strip-types
+scripts/verify-origins.js`.
 
 ## 6. Seguridad (reglas de ambos lados)
 
-**Nosotros ya hacemos:**
-1. Solo aceptamos mensajes con `event.source === window.parent`.
-2. Solo aceptamos `event.origin` dentro de `allowedOrigins`.
-3. Validamos la forma del mensaje (`esMensajeEmbed` + `esConfigMsg`): mensajes
-   malformados se ignoran sin romper la app (probado).
+Nuestro lado (en `parent-bridge.service.ts`):
 
-**Ustedes deben hacer:**
-1. Validar `e.origin === 'https://futurewebs.github.io'` antes de procesar.
-2. Enviar con `targetOrigin` exacto (no `'*'`).
-3. No hacer `JSON.parse(e.data)` — `postMessage` ya entrega objetos clonados;
-   validen `msg.type` antes de usarlo.
+1. `event.source === window.parent` — solo de nuestra ventana padre.
+2. `event.origin` dentro de la allowlist — **si no, se ignora el mensaje**.
+3. Forma validada por guards (`esMensajeEmbed`, `esConfigMsg`) antes de usar
+   cualquier dato.
+4. Respuestas con `targetOrigin` = origen validado, **nunca `*`**
+   (excepto `APP_READY`).
+
+Su lado:
+
+1. Validar origen de la hija (`https://<su-dominio>`), nunca `*`.
+2. Validar la forma de `APP_READY`/`UNIT_SELECTED` antes de usarla.
+3. CSP recomendado en su hosting: `frame-ancestors https://*.skaleon.ai`
+   (sin `X-Frame-Options: DENY/SAMEORIGIN`, que impedirían embeberlo).
 
 ---
 
 ## 7. Troubleshooting
 
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| No llega `APP_READY` al padre | El listener se suscribió después de crear el iframe | Suscribir `message` antes de montar el iframe |
-| No llega `CONFIG` a la hija | `targetOrigin` no coincide con `https://futurewebs.github.io`, o el `source`/`type`/`version` faltan | Revisar el objeto enviado y el targetOrigin |
-| Los badges no cambian | `piso`/`numero` no coinciden con la numeración real, o `estado` inválido | Verificar el match (piso 1..21, números por piso); usar `badge: "1-11"` de la respuesta como referencia |
-| El iframe muestra 404 | Usaron una URL que no existe en GH Pages | Usar exactamente `https://futurewebs.github.io/Arquitectos/home` (hay un stub `home/index.html` que redirige) |
-| El iframe está en blanco / sin recursos | CSP de su sitio bloquea el frame o los assets | Permitir su propio origen en `frame-ancestors` |
-| El modal no abre al tocar | Están escuchando otro `type` o el mensaje se descartó por origen | Loguear `e.origin` y `e.data.type` |
+| Síntoma | Causa probable |
+|---|---|
+| No llega `APP_READY` | El listener se registró después de crear el iframe; o el 3D está en standalone (sin iframe) |
+| No se pintan estados nuevos | El `CONFIG` no pasó la validación (revisen `units` y `status`) o el origen no está en la allowlist |
+| Todo en rojo | El `CONFIG` no incluye esas unidades (reemplazo total) o llegó vacío |
+| No sale `UNIT_SELECTED` | Todavía no llegó un `CONFIG` válido (no hay origen aprendido) o la unidad no matchea por código |
+| Estados viejos tras recargar | Deben mandar el `CONFIG` completo de nuevo tras `APP_READY` |
 
 ---
 
 ## 8. Cómo probarlo en local (nuestro harness)
 
-Tenemos un banco de pruebas cross-origin listo:
-
-- **Padre simulado**: `http://localhost:4400` — recibe `APP_READY`, manda `CONFIG`
-  de prueba (`1-11 → VENDIDO`, `1-1 → RESERVADO`), loguea todo y envía mensajes
-  malformados para verificar descarte.
-- **Hija**: `http://localhost:4300` — build de desarrollo.
-- **Scripts** (en la carpeta de herramientas `.cshot`):
-  - `embed-test.js` → flujo completo (handshake → badges → `DEPTO_SELECTED` → standalone)
-  - `embed-security.js` → build de producción: verifica que el origen no
-    autorizado reciba **0 mensajes**.
-
-Checklist de aceptación manual:
-1. Abrir `localhost:4400` → en el log aparece `APP_READY` y luego `CONFIG enviado`.
-2. Entrar al recorrido → piso 1 → el badge `1-11` está **rojo** y `1-1` **ámbar** (pintados por el CONFIG, no por nuestros datos).
-3. Tocar `1-11` → el log muestra `DEPTO_SELECTED` con `"dbId":"db-101","badge":"1-11"`.
-4. **No** se abre ningún modal de Angular.
-5. Abrir `localhost:4300` directo (sin iframe) → el toque no rompe nada.
+- Arnés del padre: `padre/index.html` (puerto 4400) — simula el showroom,
+  manda `CONFIG #1` con los 4 estados + un status inválido, responde a
+  `UNIT_SELECTED` con un `CONFIG #2` (repinta sin recargar) y envía mensajes
+  malformados a los 6 s (deben ignorarse).
+- `embed-test.js` — e2e completo: APP_READY con 207 códigos, 4 estados,
+  ausente = `no_disponible`, `UNIT_SELECTED {code}`, repinta con 2º CONFIG,
+  malformados, standalone.
+- `embed-security.js` — con build de producción: el harness (origen no
+  autorizado) solo recibe el `APP_READY` y su `CONFIG` es rechazado
+  (badges locales intactos).
 
 ---
 
-## 9. Estado de la rama (`experimental`)
+## 9. Pendientes (ver `docs/new-changes.md`)
 
-- El modal local de deptos (`info-card` + tabs: Información/Galería/Planos/3D) fue
-  **eliminado**: en modo embebido el clic solo notifica al padre.
-- Protocolo, modelos y servicio: `src/app/models/embed-protocol.ts`,
-  `src/app/services/parent-bridge.service.ts`.
-- Commit de referencia: `refact` (contiene todo lo anterior + borrados).
+- ~~**Fase 2**: wildcard `https://*.skaleon.ai` + `localhost:5173`~~ ✓ hecho.
+- ~~**Fase 3**: modo embebido~~ ✓ hecho.
+- ~~**Fase 4**: `?lang=es|en|pt` + sin Firebase ni Google Fonts embebido~~ ✓ hecho.
+- **Fase 5**: forma de la imagen (fondo cover + edificio entero al centro).
+- **Fase 6**: `FOCUS_UNIT`, videos 720p para móvil.
+- **Fase 7**: publicación en dominio propio con caché larga y CSP.

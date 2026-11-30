@@ -1,8 +1,10 @@
 import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-gallery-carousel',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './gallery-carousel.component.html',
   styleUrls: ['./gallery-carousel.component.css']
 })

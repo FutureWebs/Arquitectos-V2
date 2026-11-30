@@ -3,28 +3,30 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
   email: string = '';
   password: string = '';
-  errorMessage: string = '';
+  errorMessage = '';
   loading: boolean = false;
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private translate: TranslateService
   ) {}
 
   async onLogin() {
     if (!this.email || !this.password) {
-      this.errorMessage = 'Por favor, ingrese email y contraseña.';
+      this.errorMessage = this.translate.instant('login_error_required');
       return;
     }
 
@@ -36,7 +38,7 @@ export class LoginComponent {
       this.router.navigate(['/admin']);
     } catch (error: any) {
       console.error('Error al iniciar sesión:', error);
-      this.errorMessage = 'Credenciales inválidas. Verifique su correo y contraseña.';
+      this.errorMessage = this.translate.instant('login_error_invalid');
     } finally {
       this.loading = false;
     }

@@ -2,13 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService, UserProfile } from '../../services/auth.service';
 import { EdificioService } from '../../services/edificio.service';
-import { collection, onSnapshot, getFirestore } from 'firebase/firestore';
 import {Router} from '@angular/router'; // Asegúrate de importar esto si usas Firestore directo o ponlo en tu servicio
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-admin-edificio',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './admin-edificio.component.html',
   styleUrl: './admin-edificio.component.css'
 })

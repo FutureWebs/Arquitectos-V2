@@ -77,7 +77,8 @@
   stroke: rgba(255, 255, 255, 0.75);
 }
 
-.apto-path.vendido {
+.apto-path.vendido,
+.apto-path.no_disponible {
   cursor: not-allowed;
 }
 
@@ -97,9 +98,11 @@
   transition: stroke 0.2s ease;
 }
 
+/* Paleta Skale On: DISPONIBLE verde, RESERVADO ámbar, VENDIDO gris, NO_DISPONIBLE rojo */
 .apto-badge.disponible .status-dot { fill: var(--color-available); }
 .apto-badge.reservado .status-dot { fill: var(--color-reserved); }
-.apto-badge.vendido .status-dot { fill: var(--color-unavailable); }
+.apto-badge.vendido .status-dot { fill: var(--color-sold); }
+.apto-badge.no_disponible .status-dot { fill: var(--color-unavailable); }
 
 .badge-text {
   fill: var(--color-accent-text);

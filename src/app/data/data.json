@@ -22,6 +22,7 @@
         "apartamentos": [
           {
             "id": "P1-Apto-11",
+            "code": "1-11",
             "svgPathCode": "M465,262 L560,262 L560,463 L465,463 Z",
             "badgeCoords": { "x": 513, "y": 363 },
             "estado": "DISPONIBLE",
@@ -49,6 +50,7 @@
           },
           {
             "id": "P1-Apto-12",
+            "code": "1-12",
             "svgPathCode": "M563,262 L660,262 L660,463 L563,463 Z",
             "badgeCoords": { "x": 612, "y": 363 },
             "estado": "DISPONIBLE",
@@ -76,6 +78,7 @@
           },
           {
             "id": "P1-Apto-13",
+            "code": "1-13",
             "svgPathCode": "M660,262 L755,262 L755,463 L660,463 Z",
             "badgeCoords": { "x": 708, "y": 363 },
             "estado": "RESERVADO",
@@ -103,6 +106,7 @@
           },
           {
             "id": "P1-Apto-14",
+            "code": "1-14",
             "svgPathCode": "M 755 262 L 853 262 L 853 467 L 755 467 Z",
             "badgeCoords": { "x": 804, "y": 365 },
             "estado": "DISPONIBLE",
@@ -130,6 +134,7 @@
           },
           {
             "id": "P1-Apto-15",
+            "code": "1-15",
             "svgPathCode": "M 858 262 L 949 262 L 949 468 L 858 469 Z",
             "badgeCoords": { "x": 904, "y": 366 },
             "estado": "DISPONIBLE",
@@ -157,6 +162,7 @@
           },
           {
             "id": "P1-Apto-16",
+            "code": "1-16",
             "svgPathCode": "M 950 262 L 1043 262 L 1043 467 L 950 467 Z",
             "badgeCoords": { "x": 997, "y": 365 },
             "estado": "VENDIDO",
@@ -184,6 +190,7 @@
           },
           {
             "id": "P1-Apto-17",
+            "code": "1-17",
             "svgPathCode": "M 1045 262 L 1140 262 L 1140 470 L 1044 470 Z",
             "badgeCoords": { "x": 1092, "y": 366 },
             "estado": "DISPONIBLE",
@@ -211,6 +218,7 @@
           },
           {
             "id": "P1-Apto-10",
+            "code": "1-10",
             "svgPathCode": "M 461 512 L 551 512 L 551 742 L 455 729 Z",
             "badgeCoords": { "x": 503, "y": 627 },
             "estado": "DISPONIBLE",
@@ -238,6 +246,7 @@
           },
           {
             "id": "P1-Apto-9",
+            "code": "1-9",
             "svgPathCode": "M 552 512 L 653 512 L 648 742 L 552 742 Z",
             "badgeCoords": { "x": 603, "y": 627 },
             "estado": "DISPONIBLE",
@@ -265,6 +274,7 @@
           },
           {
             "id": "P1-Apto-8",
+            "code": "1-8",
             "svgPathCode": "M 653 512 L 753 512 L 748 742 L 648 742 Z",
             "badgeCoords": { "x": 701, "y": 627 },
             "estado": "RESERVADO",
@@ -292,6 +302,7 @@
           },
           {
             "id": "P1-Apto-7",
+            "code": "1-7",
             "svgPathCode": "M 753 512 L 850 512 L 850 742 L 748 742 Z",
             "badgeCoords": { "x": 799, "y": 627 },
             "estado": "DISPONIBLE",
@@ -319,6 +330,7 @@
           },
           {
             "id": "P1-Apto-6",
+            "code": "1-6",
             "svgPathCode": "M 851 512 L 945 512 L 945 742 L 851 742 Z",
             "badgeCoords": { "x": 898, "y": 627 },
             "estado": "DISPONIBLE",
@@ -346,6 +358,7 @@
           },
           {
             "id": "P1-Apto-5",
+            "code": "1-5",
             "svgPathCode": "M 947 512 L 1043 512 L 1043 742 L 947 742 Z",
             "badgeCoords": { "x": 995, "y": 627 },
             "estado": "VENDIDO",
@@ -373,6 +386,7 @@
           },
           {
             "id": "P1-Apto-4",
+            "code": "1-4",
             "svgPathCode": "M 1044 512 L 1144 512 L 1144 742 L 1044 742 Z",
             "badgeCoords": { "x": 1094, "y": 627 },
             "estado": "DISPONIBLE",
@@ -400,6 +414,7 @@
           },
           {
             "id": "P1-Apto-3",
+            "code": "1-3",
             "svgPathCode": "M 1144 512 L 1243 512 L 1243 742 L 1144 742 Z",
             "badgeCoords": { "x": 1194, "y": 627 },
             "estado": "DISPONIBLE",
@@ -427,6 +442,7 @@
           },
           {
             "id": "P1-Apto-2",
+            "code": "1-2",
             "svgPathCode": "M1243,512 L1343,512 L1343,742 L1243,742 Z",
             "badgeCoords": { "x": 1293, "y": 627 },
             "estado": "RESERVADO",
@@ -454,6 +470,7 @@
           },
           {
             "id": "P1-Apto-1",
+            "code": "1-1",
             "svgPathCode": "M1343,512 L1443,512 L1443,742 L1343,742 Z",
             "badgeCoords": { "x": 1393, "y": 627 },
             "estado": "DISPONIBLE",
@@ -488,6 +505,7 @@
         "apartamentos": [
           {
             "id": "P2-Apto-11",
+            "code": "2-11",
             "svgPathCode": "M465,262 L560,262 L560,463 L465,463 Z",
             "badgeCoords": { "x": 513, "y": 363 },
             "estado": "DISPONIBLE",
@@ -515,6 +533,7 @@
           },
           {
             "id": "P2-Apto-12",
+            "code": "2-12",
             "svgPathCode": "M563,262 L660,262 L660,463 L563,463 Z",
             "badgeCoords": { "x": 612, "y": 363 },
             "estado": "DISPONIBLE",
@@ -542,6 +561,7 @@
           },
           {
             "id": "P2-Apto-13",
+            "code": "2-13",
             "svgPathCode": "M660,262 L755,262 L755,463 L660,463 Z",
             "badgeCoords": { "x": 708, "y": 363 },
             "estado": "RESERVADO",
@@ -569,6 +589,7 @@
           },
           {
             "id": "P2-Apto-14",
+            "code": "2-14",
             "svgPathCode": "M 755 262 L 853 262 L 853 467 L 755 467 Z",
             "badgeCoords": { "x": 804, "y": 365 },
             "estado": "DISPONIBLE",
@@ -596,6 +617,7 @@
           },
           {
             "id": "P2-Apto-15",
+            "code": "2-15",
             "svgPathCode": "M 858 262 L 949 262 L 949 468 L 858 469 Z",
             "badgeCoords": { "x": 904, "y": 366 },
             "estado": "DISPONIBLE",
@@ -623,6 +645,7 @@
           },
           {
             "id": "P2-Apto-16",
+            "code": "2-16",
             "svgPathCode": "M 950 262 L 1043 262 L 1043 467 L 950 467 Z",
             "badgeCoords": { "x": 997, "y": 365 },
             "estado": "VENDIDO",
@@ -650,6 +673,7 @@
           },
           {
             "id": "P2-Apto-17",
+            "code": "2-17",
             "svgPathCode": "M 1045 262 L 1140 262 L 1140 470 L 1044 470 Z",
             "badgeCoords": { "x": 1092, "y": 366 },
             "estado": "DISPONIBLE",
@@ -677,6 +701,7 @@
           },
           {
             "id": "P2-Apto-10",
+            "code": "2-10",
             "svgPathCode": "M 461 512 L 551 512 L 551 742 L 455 729 Z",
             "badgeCoords": { "x": 503, "y": 627 },
             "estado": "DISPONIBLE",
@@ -704,6 +729,7 @@
           },
           {
             "id": "P2-Apto-9",
+            "code": "2-9",
             "svgPathCode": "M 552 512 L 653 512 L 648 742 L 552 742 Z",
             "badgeCoords": { "x": 603, "y": 627 },
             "estado": "DISPONIBLE",
@@ -731,6 +757,7 @@
           },
           {
             "id": "P2-Apto-8",
+            "code": "2-8",
             "svgPathCode": "M 653 512 L 753 512 L 748 742 L 648 742 Z",
             "badgeCoords": { "x": 701, "y": 627 },
             "estado": "RESERVADO",
@@ -758,6 +785,7 @@
           },
           {
             "id": "P2-Apto-7",
+            "code": "2-7",
             "svgPathCode": "M 753 512 L 850 512 L 850 742 L 748 742 Z",
             "badgeCoords": { "x": 799, "y": 627 },
             "estado": "DISPONIBLE",
@@ -785,6 +813,7 @@
           },
           {
             "id": "P2-Apto-6",
+            "code": "2-6",
             "svgPathCode": "M 851 512 L 945 512 L 945 742 L 851 742 Z",
             "badgeCoords": { "x": 898, "y": 627 },
             "estado": "DISPONIBLE",
@@ -812,6 +841,7 @@
           },
           {
             "id": "P2-Apto-5",
+            "code": "2-5",
             "svgPathCode": "M 947 512 L 1043 512 L 1043 742 L 947 742 Z",
             "badgeCoords": { "x": 995, "y": 627 },
             "estado": "VENDIDO",
@@ -839,6 +869,7 @@
           },
           {
             "id": "P2-Apto-4",
+            "code": "2-4",
             "svgPathCode": "M 1044 512 L 1144 512 L 1144 742 L 1044 742 Z",
             "badgeCoords": { "x": 1094, "y": 627 },
             "estado": "DISPONIBLE",
@@ -866,6 +897,7 @@
           },
           {
             "id": "P2-Apto-3",
+            "code": "2-3",
             "svgPathCode": "M 1144 512 L 1243 512 L 1243 742 L 1144 742 Z",
             "badgeCoords": { "x": 1194, "y": 627 },
             "estado": "DISPONIBLE",
@@ -893,6 +925,7 @@
           },
           {
             "id": "P2-Apto-2",
+            "code": "2-2",
             "svgPathCode": "M1243,512 L1343,512 L1343,742 L1243,742 Z",
             "badgeCoords": { "x": 1293, "y": 627 },
             "estado": "RESERVADO",
@@ -920,6 +953,7 @@
           },
           {
             "id": "P2-Apto-1",
+            "code": "2-1",
             "svgPathCode": "M1343,512 L1443,512 L1443,742 L1343,742 Z",
             "badgeCoords": { "x": 1393, "y": 627 },
             "estado": "DISPONIBLE",
@@ -956,6 +990,7 @@
         "apartamentos": [
           {
             "id": "P3-Apto-11",
+            "code": "3-11",
             "svgPathCode": "M465,262 L560,262 L560,463 L465,463 Z",
             "badgeCoords": { "x": 513, "y": 363 },
             "estado": "DISPONIBLE",
@@ -983,6 +1018,7 @@
           },
           {
             "id": "P3-Apto-12",
+            "code": "3-12",
             "svgPathCode": "M563,262 L660,262 L660,463 L563,463 Z",
             "badgeCoords": { "x": 612, "y": 363 },
             "estado": "DISPONIBLE",
@@ -1010,6 +1046,7 @@
           },
           {
             "id": "P3-Apto-13",
+            "code": "3-13",
             "svgPathCode": "M660,262 L755,262 L755,463 L660,463 Z",
             "badgeCoords": { "x": 708, "y": 363 },
             "estado": "RESERVADO",
@@ -1037,6 +1074,7 @@
           },
           {
             "id": "P3-Apto-14",
+            "code": "3-14",
             "svgPathCode": "M 755 262 L 853 262 L 853 467 L 755 467 Z",
             "badgeCoords": { "x": 804, "y": 365 },
             "estado": "DISPONIBLE",
@@ -1064,6 +1102,7 @@
           },
           {
             "id": "P3-Apto-15",
+            "code": "3-15",
             "svgPathCode": "M 858 262 L 949 262 L 949 468 L 858 469 Z",
             "badgeCoords": { "x": 904, "y": 366 },
             "estado": "DISPONIBLE",
@@ -1091,6 +1130,7 @@
           },
           {
             "id": "P3-Apto-16",
+            "code": "3-16",
             "svgPathCode": "M 950 262 L 1043 262 L 1043 467 L 950 467 Z",
             "badgeCoords": { "x": 997, "y": 365 },
             "estado": "VENDIDO",
@@ -1118,6 +1158,7 @@
           },
           {
             "id": "P3-Apto-17",
+            "code": "3-17",
             "svgPathCode": "M 1045 262 L 1140 262 L 1140 470 L 1044 470 Z",
             "badgeCoords": { "x": 1092, "y": 366 },
             "estado": "DISPONIBLE",
@@ -1145,6 +1186,7 @@
           },
           {
             "id": "P3-Apto-10",
+            "code": "3-10",
             "svgPathCode": "M 461 512 L 551 512 L 551 742 L 455 729 Z",
             "badgeCoords": { "x": 503, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1172,6 +1214,7 @@
           },
           {
             "id": "P3-Apto-9",
+            "code": "3-9",
             "svgPathCode": "M 552 512 L 653 512 L 648 742 L 552 742 Z",
             "badgeCoords": { "x": 603, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1199,6 +1242,7 @@
           },
           {
             "id": "P3-Apto-8",
+            "code": "3-8",
             "svgPathCode": "M 653 512 L 753 512 L 748 742 L 648 742 Z",
             "badgeCoords": { "x": 701, "y": 627 },
             "estado": "RESERVADO",
@@ -1226,6 +1270,7 @@
           },
           {
             "id": "P3-Apto-7",
+            "code": "3-7",
             "svgPathCode": "M 753 512 L 850 512 L 850 742 L 748 742 Z",
             "badgeCoords": { "x": 799, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1253,6 +1298,7 @@
           },
           {
             "id": "P3-Apto-6",
+            "code": "3-6",
             "svgPathCode": "M 851 512 L 945 512 L 945 742 L 851 742 Z",
             "badgeCoords": { "x": 898, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1280,6 +1326,7 @@
           },
           {
             "id": "P3-Apto-5",
+            "code": "3-5",
             "svgPathCode": "M 947 512 L 1043 512 L 1043 742 L 947 742 Z",
             "badgeCoords": { "x": 995, "y": 627 },
             "estado": "VENDIDO",
@@ -1307,6 +1354,7 @@
           },
           {
             "id": "P3-Apto-4",
+            "code": "3-4",
             "svgPathCode": "M 1044 512 L 1144 512 L 1144 742 L 1044 742 Z",
             "badgeCoords": { "x": 1094, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1334,6 +1382,7 @@
           },
           {
             "id": "P3-Apto-3",
+            "code": "3-3",
             "svgPathCode": "M 1144 512 L 1243 512 L 1243 742 L 1144 742 Z",
             "badgeCoords": { "x": 1194, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1361,6 +1410,7 @@
           },
           {
             "id": "P3-Apto-2",
+            "code": "3-2",
             "svgPathCode": "M1243,512 L1343,512 L1343,742 L1243,742 Z",
             "badgeCoords": { "x": 1293, "y": 627 },
             "estado": "RESERVADO",
@@ -1388,6 +1438,7 @@
           },
           {
             "id": "P3-Apto-1",
+            "code": "3-1",
             "svgPathCode": "M1343,512 L1443,512 L1443,742 L1343,742 Z",
             "badgeCoords": { "x": 1393, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1422,6 +1473,7 @@
         "apartamentos": [
           {
             "id": "P4-Apto-11",
+            "code": "4-11",
             "svgPathCode": "M465,262 L560,262 L560,463 L465,463 Z",
             "badgeCoords": { "x": 513, "y": 363 },
             "estado": "DISPONIBLE",
@@ -1449,6 +1501,7 @@
           },
           {
             "id": "P4-Apto-12",
+            "code": "4-12",
             "svgPathCode": "M563,262 L660,262 L660,463 L563,463 Z",
             "badgeCoords": { "x": 612, "y": 363 },
             "estado": "DISPONIBLE",
@@ -1476,6 +1529,7 @@
           },
           {
             "id": "P4-Apto-13",
+            "code": "4-13",
             "svgPathCode": "M660,262 L755,262 L755,463 L660,463 Z",
             "badgeCoords": { "x": 708, "y": 363 },
             "estado": "RESERVADO",
@@ -1503,6 +1557,7 @@
           },
           {
             "id": "P4-Apto-14",
+            "code": "4-14",
             "svgPathCode": "M 755 262 L 853 262 L 853 467 L 755 467 Z",
             "badgeCoords": { "x": 804, "y": 365 },
             "estado": "DISPONIBLE",
@@ -1530,6 +1585,7 @@
           },
           {
             "id": "P4-Apto-15",
+            "code": "4-15",
             "svgPathCode": "M 858 262 L 949 262 L 949 468 L 858 469 Z",
             "badgeCoords": { "x": 904, "y": 366 },
             "estado": "DISPONIBLE",
@@ -1557,6 +1613,7 @@
           },
           {
             "id": "P4-Apto-16",
+            "code": "4-16",
             "svgPathCode": "M 950 262 L 1043 262 L 1043 467 L 950 467 Z",
             "badgeCoords": { "x": 997, "y": 365 },
             "estado": "VENDIDO",
@@ -1584,6 +1641,7 @@
           },
           {
             "id": "P4-Apto-17",
+            "code": "4-17",
             "svgPathCode": "M 1045 262 L 1140 262 L 1140 470 L 1044 470 Z",
             "badgeCoords": { "x": 1092, "y": 366 },
             "estado": "DISPONIBLE",
@@ -1611,6 +1669,7 @@
           },
           {
             "id": "P4-Apto-10",
+            "code": "4-10",
             "svgPathCode": "M 461 512 L 551 512 L 551 742 L 455 729 Z",
             "badgeCoords": { "x": 503, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1638,6 +1697,7 @@
           },
           {
             "id": "P4-Apto-9",
+            "code": "4-9",
             "svgPathCode": "M 552 512 L 653 512 L 648 742 L 552 742 Z",
             "badgeCoords": { "x": 603, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1665,6 +1725,7 @@
           },
           {
             "id": "P4-Apto-8",
+            "code": "4-8",
             "svgPathCode": "M 653 512 L 753 512 L 748 742 L 648 742 Z",
             "badgeCoords": { "x": 701, "y": 627 },
             "estado": "RESERVADO",
@@ -1692,6 +1753,7 @@
           },
           {
             "id": "P4-Apto-7",
+            "code": "4-7",
             "svgPathCode": "M 753 512 L 850 512 L 850 742 L 748 742 Z",
             "badgeCoords": { "x": 799, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1719,6 +1781,7 @@
           },
           {
             "id": "P4-Apto-6",
+            "code": "4-6",
             "svgPathCode": "M 851 512 L 945 512 L 945 742 L 851 742 Z",
             "badgeCoords": { "x": 898, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1746,6 +1809,7 @@
           },
           {
             "id": "P4-Apto-5",
+            "code": "4-5",
             "svgPathCode": "M 947 512 L 1043 512 L 1043 742 L 947 742 Z",
             "badgeCoords": { "x": 995, "y": 627 },
             "estado": "VENDIDO",
@@ -1773,6 +1837,7 @@
           },
           {
             "id": "P4-Apto-4",
+            "code": "4-4",
             "svgPathCode": "M 1044 512 L 1144 512 L 1144 742 L 1044 742 Z",
             "badgeCoords": { "x": 1094, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1800,6 +1865,7 @@
           },
           {
             "id": "P4-Apto-3",
+            "code": "4-3",
             "svgPathCode": "M 1144 512 L 1243 512 L 1243 742 L 1144 742 Z",
             "badgeCoords": { "x": 1194, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1827,6 +1893,7 @@
           },
           {
             "id": "P4-Apto-2",
+            "code": "4-2",
             "svgPathCode": "M1243,512 L1343,512 L1343,742 L1243,742 Z",
             "badgeCoords": { "x": 1293, "y": 627 },
             "estado": "RESERVADO",
@@ -1854,6 +1921,7 @@
           },
           {
             "id": "P4-Apto-1",
+            "code": "4-1",
             "svgPathCode": "M1343,512 L1443,512 L1443,742 L1343,742 Z",
             "badgeCoords": { "x": 1393, "y": 627 },
             "estado": "DISPONIBLE",
@@ -1888,6 +1956,7 @@
         "apartamentos": [
           {
             "id": "P5-Apto-11",
+            "code": "5-11",
             "svgPathCode": "M465,262 L560,262 L560,463 L465,463 Z",
             "badgeCoords": { "x": 513, "y": 363 },
             "estado": "DISPONIBLE",
@@ -1915,6 +1984,7 @@
           },
           {
             "id": "P5-Apto-12",
+            "code": "5-12",
             "svgPathCode": "M563,262 L660,262 L660,463 L563,463 Z",
             "badgeCoords": { "x": 612, "y": 363 },
             "estado": "DISPONIBLE",
@@ -1942,6 +2012,7 @@
           },
           {
             "id": "P5-Apto-13",
+            "code": "5-13",
             "svgPathCode": "M660,262 L755,262 L755,463 L660,463 Z",
             "badgeCoords": { "x": 708, "y": 363 },
             "estado": "RESERVADO",
@@ -1969,6 +2040,7 @@
           },
           {
             "id": "P5-Apto-14",
+            "code": "5-14",
             "svgPathCode": "M 755 262 L 853 262 L 853 467 L 755 467 Z",
             "badgeCoords": { "x": 804, "y": 365 },
             "estado": "DISPONIBLE",
@@ -1996,6 +2068,7 @@
           },
           {
             "id": "P5-Apto-15",
+            "code": "5-15",
             "svgPathCode": "M 858 262 L 949 262 L 949 468 L 858 469 Z",
             "badgeCoords": { "x": 904, "y": 366 },
             "estado": "DISPONIBLE",
@@ -2023,6 +2096,7 @@
           },
           {
             "id": "P5-Apto-16",
+            "code": "5-16",
             "svgPathCode": "M 950 262 L 1043 262 L 1043 467 L 950 467 Z",
             "badgeCoords": { "x": 997, "y": 365 },
             "estado": "VENDIDO",
@@ -2050,6 +2124,7 @@
           },
           {
             "id": "P5-Apto-17",
+            "code": "5-17",
             "svgPathCode": "M 1045 262 L 1140 262 L 1140 470 L 1044 470 Z",
             "badgeCoords": { "x": 1092, "y": 366 },
             "estado": "DISPONIBLE",
@@ -2077,6 +2152,7 @@
           },
           {
             "id": "P5-Apto-10",
+            "code": "5-10",
             "svgPathCode": "M 461 512 L 551 512 L 551 742 L 455 729 Z",
             "badgeCoords": { "x": 503, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2104,6 +2180,7 @@
           },
           {
             "id": "P5-Apto-9",
+            "code": "5-9",
             "svgPathCode": "M 552 512 L 653 512 L 648 742 L 552 742 Z",
             "badgeCoords": { "x": 603, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2131,6 +2208,7 @@
           },
           {
             "id": "P5-Apto-8",
+            "code": "5-8",
             "svgPathCode": "M 653 512 L 753 512 L 748 742 L 648 742 Z",
             "badgeCoords": { "x": 701, "y": 627 },
             "estado": "RESERVADO",
@@ -2158,6 +2236,7 @@
           },
           {
             "id": "P5-Apto-7",
+            "code": "5-7",
             "svgPathCode": "M 753 512 L 850 512 L 850 742 L 748 742 Z",
             "badgeCoords": { "x": 799, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2185,6 +2264,7 @@
           },
           {
             "id": "P5-Apto-6",
+            "code": "5-6",
             "svgPathCode": "M 851 512 L 945 512 L 945 742 L 851 742 Z",
             "badgeCoords": { "x": 898, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2212,6 +2292,7 @@
           },
           {
             "id": "P5-Apto-5",
+            "code": "5-5",
             "svgPathCode": "M 947 512 L 1043 512 L 1043 742 L 947 742 Z",
             "badgeCoords": { "x": 995, "y": 627 },
             "estado": "VENDIDO",
@@ -2239,6 +2320,7 @@
           },
           {
             "id": "P5-Apto-4",
+            "code": "5-4",
             "svgPathCode": "M 1044 512 L 1144 512 L 1144 742 L 1044 742 Z",
             "badgeCoords": { "x": 1094, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2266,6 +2348,7 @@
           },
           {
             "id": "P5-Apto-3",
+            "code": "5-3",
             "svgPathCode": "M 1144 512 L 1243 512 L 1243 742 L 1144 742 Z",
             "badgeCoords": { "x": 1194, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2293,6 +2376,7 @@
           },
           {
             "id": "P5-Apto-2",
+            "code": "5-2",
             "svgPathCode": "M1243,512 L1343,512 L1343,742 L1243,742 Z",
             "badgeCoords": { "x": 1293, "y": 627 },
             "estado": "RESERVADO",
@@ -2320,6 +2404,7 @@
           },
           {
             "id": "P5-Apto-1",
+            "code": "5-1",
             "svgPathCode": "M1343,512 L1443,512 L1443,742 L1343,742 Z",
             "badgeCoords": { "x": 1393, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2354,6 +2439,7 @@
         "apartamentos": [
           {
             "id": "P6-Apto-11",
+            "code": "6-11",
             "svgPathCode": "M465,262 L560,262 L560,463 L465,463 Z",
             "badgeCoords": { "x": 513, "y": 363 },
             "estado": "DISPONIBLE",
@@ -2381,6 +2467,7 @@
           },
           {
             "id": "P6-Apto-12",
+            "code": "6-12",
             "svgPathCode": "M563,262 L660,262 L660,463 L563,463 Z",
             "badgeCoords": { "x": 612, "y": 363 },
             "estado": "DISPONIBLE",
@@ -2408,6 +2495,7 @@
           },
           {
             "id": "P6-Apto-13",
+            "code": "6-13",
             "svgPathCode": "M660,262 L755,262 L755,463 L660,463 Z",
             "badgeCoords": { "x": 708, "y": 363 },
             "estado": "RESERVADO",
@@ -2435,6 +2523,7 @@
           },
           {
             "id": "P6-Apto-14",
+            "code": "6-14",
             "svgPathCode": "M 755 262 L 853 262 L 853 467 L 755 467 Z",
             "badgeCoords": { "x": 804, "y": 365 },
             "estado": "DISPONIBLE",
@@ -2462,6 +2551,7 @@
           },
           {
             "id": "P6-Apto-15",
+            "code": "6-15",
             "svgPathCode": "M 858 262 L 949 262 L 949 468 L 858 469 Z",
             "badgeCoords": { "x": 904, "y": 366 },
             "estado": "DISPONIBLE",
@@ -2489,6 +2579,7 @@
           },
           {
             "id": "P6-Apto-16",
+            "code": "6-16",
             "svgPathCode": "M 950 262 L 1043 262 L 1043 467 L 950 467 Z",
             "badgeCoords": { "x": 997, "y": 365 },
             "estado": "VENDIDO",
@@ -2516,6 +2607,7 @@
           },
           {
             "id": "P6-Apto-17",
+            "code": "6-17",
             "svgPathCode": "M 1045 262 L 1140 262 L 1140 470 L 1044 470 Z",
             "badgeCoords": { "x": 1092, "y": 366 },
             "estado": "DISPONIBLE",
@@ -2543,6 +2635,7 @@
           },
           {
             "id": "P6-Apto-10",
+            "code": "6-10",
             "svgPathCode": "M 461 512 L 551 512 L 551 742 L 455 729 Z",
             "badgeCoords": { "x": 503, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2570,6 +2663,7 @@
           },
           {
             "id": "P6-Apto-9",
+            "code": "6-9",
             "svgPathCode": "M 552 512 L 653 512 L 648 742 L 552 742 Z",
             "badgeCoords": { "x": 603, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2597,6 +2691,7 @@
           },
           {
             "id": "P6-Apto-8",
+            "code": "6-8",
             "svgPathCode": "M 653 512 L 753 512 L 748 742 L 648 742 Z",
             "badgeCoords": { "x": 701, "y": 627 },
             "estado": "RESERVADO",
@@ -2624,6 +2719,7 @@
           },
           {
             "id": "P6-Apto-7",
+            "code": "6-7",
             "svgPathCode": "M 753 512 L 850 512 L 850 742 L 748 742 Z",
             "badgeCoords": { "x": 799, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2651,6 +2747,7 @@
           },
           {
             "id": "P6-Apto-6",
+            "code": "6-6",
             "svgPathCode": "M 851 512 L 945 512 L 945 742 L 851 742 Z",
             "badgeCoords": { "x": 898, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2678,6 +2775,7 @@
           },
           {
             "id": "P6-Apto-5",
+            "code": "6-5",
             "svgPathCode": "M 947 512 L 1043 512 L 1043 742 L 947 742 Z",
             "badgeCoords": { "x": 995, "y": 627 },
             "estado": "VENDIDO",
@@ -2705,6 +2803,7 @@
           },
           {
             "id": "P6-Apto-4",
+            "code": "6-4",
             "svgPathCode": "M 1044 512 L 1144 512 L 1144 742 L 1044 742 Z",
             "badgeCoords": { "x": 1094, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2732,6 +2831,7 @@
           },
           {
             "id": "P6-Apto-3",
+            "code": "6-3",
             "svgPathCode": "M 1144 512 L 1243 512 L 1243 742 L 1144 742 Z",
             "badgeCoords": { "x": 1194, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2759,6 +2859,7 @@
           },
           {
             "id": "P6-Apto-2",
+            "code": "6-2",
             "svgPathCode": "M1243,512 L1343,512 L1343,742 L1243,742 Z",
             "badgeCoords": { "x": 1293, "y": 627 },
             "estado": "RESERVADO",
@@ -2786,6 +2887,7 @@
           },
           {
             "id": "P6-Apto-1",
+            "code": "6-1",
             "svgPathCode": "M1343,512 L1443,512 L1443,742 L1343,742 Z",
             "badgeCoords": { "x": 1393, "y": 627 },
             "estado": "DISPONIBLE",
@@ -2820,6 +2922,7 @@
         "apartamentos": [
           {
             "id": "P7-Apto-5",
+            "code": "7-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -2847,6 +2950,7 @@
           },
           {
             "id": "P7-Apto-6",
+            "code": "7-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -2874,6 +2978,7 @@
           },
           {
             "id": "P7-Apto-7",
+            "code": "7-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -2901,6 +3006,7 @@
           },
           {
             "id": "P7-Apto-4",
+            "code": "7-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -2928,6 +3034,7 @@
           },
           {
             "id": "P7-Apto-3",
+            "code": "7-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -2955,6 +3062,7 @@
           },
           {
             "id": "P7-Apto-2",
+            "code": "7-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -2982,6 +3090,7 @@
           },
           {
             "id": "P7-Apto-1",
+            "code": "7-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3016,6 +3125,7 @@
         "apartamentos": [
           {
             "id": "P8-Apto-5",
+            "code": "8-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -3043,6 +3153,7 @@
           },
           {
             "id": "P8-Apto-6",
+            "code": "8-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -3070,6 +3181,7 @@
           },
           {
             "id": "P8-Apto-7",
+            "code": "8-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -3097,6 +3209,7 @@
           },
           {
             "id": "P8-Apto-4",
+            "code": "8-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3124,6 +3237,7 @@
           },
           {
             "id": "P8-Apto-3",
+            "code": "8-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -3151,6 +3265,7 @@
           },
           {
             "id": "P8-Apto-2",
+            "code": "8-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -3178,6 +3293,7 @@
           },
           {
             "id": "P8-Apto-1",
+            "code": "8-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3212,6 +3328,7 @@
         "apartamentos": [
           {
             "id": "P9-Apto-5",
+            "code": "9-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -3239,6 +3356,7 @@
           },
           {
             "id": "P9-Apto-6",
+            "code": "9-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -3266,6 +3384,7 @@
           },
           {
             "id": "P9-Apto-7",
+            "code": "9-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -3293,6 +3412,7 @@
           },
           {
             "id": "P9-Apto-4",
+            "code": "9-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3320,6 +3440,7 @@
           },
           {
             "id": "P9-Apto-3",
+            "code": "9-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -3347,6 +3468,7 @@
           },
           {
             "id": "P9-Apto-2",
+            "code": "9-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -3374,6 +3496,7 @@
           },
           {
             "id": "P9-Apto-1",
+            "code": "9-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3408,6 +3531,7 @@
         "apartamentos": [
           {
             "id": "P10-Apto-5",
+            "code": "10-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -3435,6 +3559,7 @@
           },
           {
             "id": "P10-Apto-6",
+            "code": "10-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -3462,6 +3587,7 @@
           },
           {
             "id": "P10-Apto-7",
+            "code": "10-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -3489,6 +3615,7 @@
           },
           {
             "id": "P10-Apto-4",
+            "code": "10-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3516,6 +3643,7 @@
           },
           {
             "id": "P10-Apto-3",
+            "code": "10-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -3543,6 +3671,7 @@
           },
           {
             "id": "P10-Apto-2",
+            "code": "10-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -3570,6 +3699,7 @@
           },
           {
             "id": "P10-Apto-1",
+            "code": "10-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3604,6 +3734,7 @@
         "apartamentos": [
           {
             "id": "P11-Apto-5",
+            "code": "11-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -3631,6 +3762,7 @@
           },
           {
             "id": "P11-Apto-6",
+            "code": "11-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -3658,6 +3790,7 @@
           },
           {
             "id": "P11-Apto-7",
+            "code": "11-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -3685,6 +3818,7 @@
           },
           {
             "id": "P11-Apto-4",
+            "code": "11-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3712,6 +3846,7 @@
           },
           {
             "id": "P11-Apto-3",
+            "code": "11-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -3739,6 +3874,7 @@
           },
           {
             "id": "P11-Apto-2",
+            "code": "11-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -3766,6 +3902,7 @@
           },
           {
             "id": "P11-Apto-1",
+            "code": "11-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3800,6 +3937,7 @@
         "apartamentos": [
           {
             "id": "P12-Apto-5",
+            "code": "12-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -3827,6 +3965,7 @@
           },
           {
             "id": "P12-Apto-6",
+            "code": "12-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -3854,6 +3993,7 @@
           },
           {
             "id": "P12-Apto-7",
+            "code": "12-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -3881,6 +4021,7 @@
           },
           {
             "id": "P12-Apto-4",
+            "code": "12-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3908,6 +4049,7 @@
           },
           {
             "id": "P12-Apto-3",
+            "code": "12-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -3935,6 +4077,7 @@
           },
           {
             "id": "P12-Apto-2",
+            "code": "12-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -3962,6 +4105,7 @@
           },
           {
             "id": "P12-Apto-1",
+            "code": "12-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -3996,6 +4140,7 @@
         "apartamentos": [
           {
             "id": "P13-Apto-5",
+            "code": "13-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -4023,6 +4168,7 @@
           },
           {
             "id": "P13-Apto-6",
+            "code": "13-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -4050,6 +4196,7 @@
           },
           {
             "id": "P13-Apto-7",
+            "code": "13-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -4077,6 +4224,7 @@
           },
           {
             "id": "P13-Apto-4",
+            "code": "13-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4104,6 +4252,7 @@
           },
           {
             "id": "P13-Apto-3",
+            "code": "13-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -4131,6 +4280,7 @@
           },
           {
             "id": "P13-Apto-2",
+            "code": "13-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -4158,6 +4308,7 @@
           },
           {
             "id": "P13-Apto-1",
+            "code": "13-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4192,6 +4343,7 @@
         "apartamentos": [
           {
             "id": "P14-Apto-5",
+            "code": "14-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -4219,6 +4371,7 @@
           },
           {
             "id": "P14-Apto-6",
+            "code": "14-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -4246,6 +4399,7 @@
           },
           {
             "id": "P14-Apto-7",
+            "code": "14-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -4273,6 +4427,7 @@
           },
           {
             "id": "P14-Apto-4",
+            "code": "14-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4300,6 +4455,7 @@
           },
           {
             "id": "P14-Apto-3",
+            "code": "14-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -4327,6 +4483,7 @@
           },
           {
             "id": "P14-Apto-2",
+            "code": "14-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -4354,6 +4511,7 @@
           },
           {
             "id": "P14-Apto-1",
+            "code": "14-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4388,6 +4546,7 @@
         "apartamentos": [
           {
             "id": "P15-Apto-5",
+            "code": "15-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -4415,6 +4574,7 @@
           },
           {
             "id": "P15-Apto-6",
+            "code": "15-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -4442,6 +4602,7 @@
           },
           {
             "id": "P15-Apto-7",
+            "code": "15-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -4469,6 +4630,7 @@
           },
           {
             "id": "P15-Apto-4",
+            "code": "15-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4496,6 +4658,7 @@
           },
           {
             "id": "P15-Apto-3",
+            "code": "15-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -4523,6 +4686,7 @@
           },
           {
             "id": "P15-Apto-2",
+            "code": "15-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -4550,6 +4714,7 @@
           },
           {
             "id": "P15-Apto-1",
+            "code": "15-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4584,6 +4749,7 @@
         "apartamentos": [
           {
             "id": "P16-Apto-5",
+            "code": "16-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -4611,6 +4777,7 @@
           },
           {
             "id": "P16-Apto-6",
+            "code": "16-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -4638,6 +4805,7 @@
           },
           {
             "id": "P16-Apto-7",
+            "code": "16-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -4665,6 +4833,7 @@
           },
           {
             "id": "P16-Apto-4",
+            "code": "16-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4692,6 +4861,7 @@
           },
           {
             "id": "P16-Apto-3",
+            "code": "16-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -4719,6 +4889,7 @@
           },
           {
             "id": "P16-Apto-2",
+            "code": "16-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -4746,6 +4917,7 @@
           },
           {
             "id": "P16-Apto-1",
+            "code": "16-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4780,6 +4952,7 @@
         "apartamentos": [
           {
             "id": "P17-Apto-5",
+            "code": "17-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -4807,6 +4980,7 @@
           },
           {
             "id": "P17-Apto-6",
+            "code": "17-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -4834,6 +5008,7 @@
           },
           {
             "id": "P17-Apto-7",
+            "code": "17-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -4861,6 +5036,7 @@
           },
           {
             "id": "P17-Apto-4",
+            "code": "17-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4888,6 +5064,7 @@
           },
           {
             "id": "P17-Apto-3",
+            "code": "17-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -4915,6 +5092,7 @@
           },
           {
             "id": "P17-Apto-2",
+            "code": "17-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -4942,6 +5120,7 @@
           },
           {
             "id": "P17-Apto-1",
+            "code": "17-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -4976,6 +5155,7 @@
         "apartamentos": [
           {
             "id": "P18-Apto-5",
+            "code": "18-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -5003,6 +5183,7 @@
           },
           {
             "id": "P18-Apto-6",
+            "code": "18-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -5030,6 +5211,7 @@
           },
           {
             "id": "P18-Apto-7",
+            "code": "18-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -5057,6 +5239,7 @@
           },
           {
             "id": "P18-Apto-4",
+            "code": "18-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5084,6 +5267,7 @@
           },
           {
             "id": "P18-Apto-3",
+            "code": "18-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -5111,6 +5295,7 @@
           },
           {
             "id": "P18-Apto-2",
+            "code": "18-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -5138,6 +5323,7 @@
           },
           {
             "id": "P18-Apto-1",
+            "code": "18-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5172,6 +5358,7 @@
         "apartamentos": [
           {
             "id": "P19-Apto-5",
+            "code": "19-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -5199,6 +5386,7 @@
           },
           {
             "id": "P19-Apto-6",
+            "code": "19-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -5226,6 +5414,7 @@
           },
           {
             "id": "P19-Apto-7",
+            "code": "19-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -5253,6 +5442,7 @@
           },
           {
             "id": "P19-Apto-4",
+            "code": "19-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5280,6 +5470,7 @@
           },
           {
             "id": "P19-Apto-3",
+            "code": "19-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -5307,6 +5498,7 @@
           },
           {
             "id": "P19-Apto-2",
+            "code": "19-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -5334,6 +5526,7 @@
           },
           {
             "id": "P19-Apto-1",
+            "code": "19-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5368,6 +5561,7 @@
         "apartamentos": [
           {
             "id": "P20-Apto-5",
+            "code": "20-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -5395,6 +5589,7 @@
           },
           {
             "id": "P20-Apto-6",
+            "code": "20-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -5422,6 +5617,7 @@
           },
           {
             "id": "P20-Apto-7",
+            "code": "20-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -5449,6 +5645,7 @@
           },
           {
             "id": "P20-Apto-4",
+            "code": "20-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5476,6 +5673,7 @@
           },
           {
             "id": "P20-Apto-3",
+            "code": "20-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -5503,6 +5701,7 @@
           },
           {
             "id": "P20-Apto-2",
+            "code": "20-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -5530,6 +5729,7 @@
           },
           {
             "id": "P20-Apto-1",
+            "code": "20-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5564,6 +5764,7 @@
         "apartamentos": [
           {
             "id": "P21-Apto-5",
+            "code": "21-5",
             "svgPathCode": "M462,270 L755,270 L755,470 L462,470 Z",
             "badgeCoords": { "x": 608, "y": 368 },
             "estado": "DISPONIBLE",
@@ -5591,6 +5792,7 @@
           },
           {
             "id": "P21-Apto-6",
+            "code": "21-6",
             "svgPathCode": "M755,246 L949,246 L949,470 L755,470 Z",
             "badgeCoords": { "x": 852, "y": 358 },
             "estado": "DISPONIBLE",
@@ -5618,6 +5820,7 @@
           },
           {
             "id": "P21-Apto-7",
+            "code": "21-7",
             "svgPathCode": "M949,245 L1144,245 L1144,470 L949,470 Z",
             "badgeCoords": { "x": 1046, "y": 357 },
             "estado": "RESERVADO",
@@ -5645,6 +5848,7 @@
           },
           {
             "id": "P21-Apto-4",
+            "code": "21-4",
             "svgPathCode": "M 452 509 L 751 509 L 751 741 L 452 741 Z",
             "badgeCoords": { "x": 601, "y": 640 },
             "estado": "DISPONIBLE",
@@ -5672,6 +5876,7 @@
           },
           {
             "id": "P21-Apto-3",
+            "code": "21-3",
             "svgPathCode": "M 751 509 L 949 509 L 949 742 L 753 742 Z",
             "badgeCoords": { "x": 850, "y": 650 },
             "estado": "DISPONIBLE",
@@ -5699,6 +5904,7 @@
           },
           {
             "id": "P21-Apto-2",
+            "code": "21-2",
             "svgPathCode": "M 949 509 L 1147 509 L 1145 745 L 949 744 Z",
             "badgeCoords": { "x": 1048, "y": 650 },
             "estado": "VENDIDO",
@@ -5726,6 +5932,7 @@
           },
           {
             "id": "P21-Apto-1",
+            "code": "21-1",
             "svgPathCode": "M 1147 509 L 1445 509 L 1445 745 L 1147 744 Z",
             "badgeCoords": { "x": 1296, "y": 640 },
             "estado": "DISPONIBLE",

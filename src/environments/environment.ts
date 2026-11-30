@@ -11,15 +11,18 @@ export const environment = {
   },
 
   // Integración con la web padre (iframe) — ver src/app/models/embed-protocol.ts
-  // Integración con la web padre (iframe) — ver src/app/models/embed-protocol.ts
+  // y la validación de orígenes en src/app/models/embed-origins.ts
   embed: {
-    // Web padre que aloja nuestro recorrido: singapur-tower.skaleon.ai
-    // (en dev queda "*" para poder probar con el harness local del puerto 4400)
-    parentOrigin: "*" as string,
+    // DEV: wildcard *.skaleon.ai + orígenes de desarrollo configurados
+    // (el showroom dev de Skale On corre en :5173; nuestro arnés en :4400;
+    //  :4200 es ng serve; :4500 es el simulador Showroom-Test).
+    // En producción NO se aceptan orígenes localhost.
     allowedOrigins: [
-      "https://singapur-tower.skaleon.ai",
+      "http://localhost:5173",
       "http://localhost:4400",
       "http://localhost:4200",
-    ] as string[],
+      "http://localhost:4500",
+    ],
+    allowedPatterns: ["https://*.skaleon.ai"],
   },
 };

@@ -11,9 +11,11 @@ export const environment = {
   },
 
   // Integración con la web padre (iframe) — ver src/app/models/embed-protocol.ts
+  // y la validación de orígenes en src/app/models/embed-origins.ts
   embed: {
-    // Web padre que aloja nuestro recorrido (Singapur Tower / skaleon)
-    parentOrigin: "https://singapur-tower.skaleon.ai" as string,
-    allowedOrigins: ["https://singapur-tower.skaleon.ai"] as string[],
+    // PROD: cualquier subdominio https de skaleon.ai (la plataforma autoriza
+    // por origen; cada proyecto usa el suyo). Sin orígenes localhost.
+    allowedOrigins: [] as string[],
+    allowedPatterns: ["https://*.skaleon.ai"],
   },
 };

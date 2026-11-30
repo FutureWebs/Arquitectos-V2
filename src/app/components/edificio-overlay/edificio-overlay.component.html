@@ -1,7 +1,7 @@
 <div class="overlay" [class.visible]="isVisible" #overlayContainer>
   <!-- Contenedor con ancho fijo idéntico al Canva (1920x1080) -->
   <div class="canvas-container" >
-    <img [src]="floorData.planoFondoSvg" class="bg-img" alt="Plano del piso"  />
+    <img [src]="floorData.planoFondoSvg" class="bg-img" [attr.alt]="'floor_alt' | translate"  />
 
     <svg class="interactive-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
 
@@ -21,10 +21,11 @@
              [attr.transform]="'translate(' + apto.badgeCoords.x + ',' + apto.badgeCoords.y + ')'"
              (click)="apartmentSelected.emit(apto)">
 
-            <rect class="badge-container-bg" x="-38" y="-15" width="76" height="30" rx="9" />
-            <circle class="status-dot" cx="-24" cy="0" r="5" />
-            <text class="badge-text" x="6" y="0" text-anchor="middle" dominant-baseline="central">
-              {{ floorData.nombre }}-{{ deptoNumero(apto) }}
+            <!-- Ancho dinámico: el código de Skale On tiene hasta 30 caracteres -->
+            <rect class="badge-container-bg" [attr.x]="-anchoBadge(apto) / 2" y="-15" [attr.width]="anchoBadge(apto)" height="30" rx="9" />
+            <circle class="status-dot" [attr.cx]="-anchoBadge(apto) / 2 + 14" cy="0" r="5" />
+            <text class="badge-text" [attr.x]="-anchoBadge(apto) / 2 + 26" y="0" text-anchor="start" dominant-baseline="central">
+              {{ deptoNumero(apto) }}
             </text>
           </g>
         }

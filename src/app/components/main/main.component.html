@@ -1,6 +1,6 @@
 <div class="video-container">
 
-  @if (isLoading()) {
+  @if (isLoading() && !embebido) {
     <div class="loading-screen">
       <div class="spinner"></div>
       <p>{{ 'loading_experience' | translate }}</p>
@@ -40,6 +40,7 @@
     [mostrarActionBtns]="estadoActual() === 'NAVEGANDO_360'"
     [isBlocked]="isAnimating()"
     [isFullscreen]="isFullscreen()"
+    [embebido]="embebido"
     (menuClicked)="abrirMenuPrincipal()"
     (backClicked)="volverAtras()"
     (fullscreenToggled)="toggleFullscreen()"
@@ -92,18 +93,18 @@
 
       <div class="center-overlay">
         <button class="btn-premium" (click)="iniciarDescubrimiento()">
-          {{ 'btn_discover' | translate }}
+          {{ (embebido ? 'btn_tour3d' : 'btn_discover') | translate }}
         </button>
       </div>
     }
 
     <!-- Estado: NAVEGANDO_360 -->
     @if (estadoActual() === 'NAVEGANDO_360') {
-      <button class="btn-nav btn-nav-side btn-nav-left" (click)="girarIzquierda()" aria-label="Izquierda">
+      <button class="btn-nav btn-nav-side btn-nav-left" (click)="girarIzquierda()" [attr.aria-label]="'nav_left' | translate">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
 
-      <button class="btn-nav btn-nav-side btn-nav-right" (click)="girarDerecha()" aria-label="Derecha">
+      <button class="btn-nav btn-nav-side btn-nav-right" (click)="girarDerecha()" [attr.aria-label]="'nav_right' | translate">
         <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
       </button>
     }
@@ -123,6 +124,7 @@
     </app-edificio-overlay>
   }
 
+@if (!embebido) {
 <app-sidenav
   [isOpen]="isSidenavOpen()"
   [enInicio]="estadoActual() === 'INICIO'"
@@ -132,6 +134,7 @@
   (tourClicked)="tourAbierto.set(true)"
   (videosClicked)="videosAbiertos.set(true)">
 </app-sidenav>
+}
 
 <!-- Carrusel de renders (botón Galería del top-bar) -->
 <app-gallery-carousel

@@ -1,40 +1,53 @@
 import { Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Apartment, Floor } from '../models/building.models';
+import { esEmbebido, esOrigenAutorizado } from '../models/embed-origins';
 import {
   ConfigPayload,
-  DeptoExterno,
-  DeptoSeleccionado,
-  ESTADOS_VALIDOS,
-  TIPO_MENSAJE,
-  claveDepto,
+  EstadoUnidad,
+  StatusUnidad,
+  UnidadExterna,
+  codigoDeUnidad,
+  codigosDibujados,
+  estadoInterno,
   esConfigMsg,
   esMensajeEmbed,
   mensajeAppReady,
-  mensajeDeptoSelected,
-  numeroDeId,
+  mensajeUnitSelected,
+  textoDisponibilidad,
 } from '../models/embed-protocol';
 
 /**
- * Puente de comunicación con la web padre (iframe React).
+ * Puente de comunicación con la web padre (Skale On) — protocolo 2.0.
  *
- * - Recibe { type: 'CONFIG' } con la info verídica de cada depto y la aplica
- *   a nuestros pisos (match por piso + número).
- * - Envía { type: 'APP_READY' } al iniciar y { type: 'DEPTO_SELECTED' } al
- *   clickear un depto, para que el padre abra SU modal.
+ * - Recibe { type: 'CONFIG', payload: { units: [{code,status}] } }: el CONFIG es
+ *   COMPLETO y reemplaza al anterior. Lo que no viene queda NO_DISPONIBLE.
+ *   Puede llegar antes de que carguen los pisos (se aplica cuando estén).
+ * - Envía { type: 'APP_READY', payload: { units: [códigos] } } cuando la
+ *   primera imagen está en pantalla, y { type: 'UNIT_SELECTED', payload: {code} }
+ *   al tocar una unidad, para que el padre abra SU ficha.
  *
- * Seguridad: solo acepta mensajes que llegan exactamente de window.parent,
- * con un origen dentro de la allowlist de environment.embed y con forma
- * válida de mensaje del protocolo (ver embed-protocol.ts).
+ * Seguridad (ver embed-protocol.ts y docs/new-changes.md):
+ * - Solo se acepta mensaje que llega exactamente de window.parent.
+ * - Origen: se valida con esOrigenAutorizado() (embed-origins.ts): wildcard
+ *   https://*.skaleon.ai parseando la URL (sin suffix-match ingenuo) + los
+ *   orígenes de desarrollo configurados en environment.embed.
+ * - El origen aceptado se guarda y Toda respuesta usa ese targetOrigin
+ *   validado — nunca '*'. APP_READY es la única excepción (aún no se conoce
+ *   al padre y no lleva datos de nadie).
  */
 @Injectable({ providedIn: 'root' })
 export class ParentBridgeService {
 
-  /** Info verídica recibida del padre (null mientras no llegue el CONFIG). */
-  deptosExternos = signal<DeptoExterno[] | null>(null);
+  /** CONFIG vigente (null mientras no llegue el primero). */
+  unidadesConfig = signal<UnidadExterna[] | null>(null);
 
   /** Se incrementa con cada CONFIG recibido (para refrescar la vista). */
   configVersion = signal(0);
+
+  /** Origen validado del padre, aprendido del primer mensaje aceptado.
+   *  Es el targetOrigin de todas nuestras respuestas (nunca '*'). */
+  private origenPadre: string | null = null;
 
   constructor() {
     window.addEventListener('message', this.onMensaje);
@@ -42,89 +55,75 @@ export class ParentBridgeService {
 
   /** ¿Estamos dentro del iframe de la web padre? */
   esEmbebido(): boolean {
-    try {
-      return !!window.parent && window.parent !== window;
-    } catch {
-      return true;
-    }
+    return esEmbebido();
   }
 
-  /** Hija → Padre: "estoy lista, podés mandarme el CONFIG". */
-  avisarListo(): void {
+  /** Hija → Padre: "estoy lista, con estos códigos dibujados" (APP_READY 2.0).
+   *  Se envía con targetOrigin '*': todavía no conocemos al padre y el
+   *  mensaje no lleva datos de nadie (regla del contrato). */
+  avisarListo(codigos: string[]): void {
     if (!this.esEmbebido()) return;
-    window.parent.postMessage(mensajeAppReady(), this.parentOrigin());
+    window.parent.postMessage(mensajeAppReady(codigos), '*');
   }
 
-  /** Hija → Padre: depto clickeado (el padre abre su modal). */
-  notificarDepto(apto: Apartment): void {
-    if (!this.esEmbebido()) return;
-    const numero = String(apto.externo?.numero ?? numeroDeId(apto.id));
-    const snapshot: DeptoSeleccionado = {
-      dbId: apto.externo?.dbId,
-      id: apto.id,
-      piso: apto.datosEstaticos.piso,
-      numero,
-      titulo: apto.datosEstaticos.titulo,
-      estado: apto.estado,
-      badge: `${apto.datosEstaticos.piso}-${numero}`,
-    };
-    window.parent.postMessage(mensajeDeptoSelected(snapshot), this.parentOrigin());
+  /** Hija → Padre: unidad tocada (UNIT_SELECTED 2.0, solo el código).
+   *  Responde SIEMPRE al origen validado aprendido del CONFIG; si aún no
+   *  llegó ningún mensaje válido del padre, no se envía (no hay destino
+   *  validado al que responder). */
+  notificarUnidad(codigo: string): void {
+    if (!this.esEmbebido() || !this.origenPadre) return;
+    window.parent.postMessage(mensajeUnitSelected(codigo), this.origenPadre);
+  }
+
+  /** Código de Skale On de una unidad (para UNIT_SELECTED). */
+  codigoDe(piso: Floor, apto: Apartment): string {
+    return codigoDeUnidad(piso, apto);
+  }
+
+  /** Todos los códigos dibujados (para APP_READY). */
+  codigosDibujados(pisos: Floor[]): string[] {
+    return codigosDibujados(pisos);
   }
 
   /**
-   * Parchea los pisos con la info del padre (match por piso + número).
+   * Aplica el CONFIG a nuestros pisos: REEMPLAZO TOTAL por código de Skale On.
    * Idempotente: si Firestore reemplaza los pisos, el effect del MainComponent
-   * vuelve a llamar esto y los overrides externos vuelven a aplicarse.
+   * vuelve a llamar esto y el CONFIG se re-aplica entero.
    */
-  parchearDeptos(pisos: Floor[], deptos: DeptoExterno[]): void {
-    const porClave = new Map<string, DeptoExterno>();
-    for (const d of deptos) {
-      if (d && d.piso != null && d.numero != null) {
-        porClave.set(claveDepto(d.piso, d.numero), d);
-      }
+  aplicarConfig(pisos: Floor[], unidades: UnidadExterna[]): void {
+    const porCodigo = new Map<string, StatusUnidad>();
+    for (const u of unidades) {
+      porCodigo.set(u.code, u.status);
     }
-    if (!porClave.size) return;
 
     for (const piso of pisos) {
-      const pN = Number(piso.nombre);
-      if (Number.isNaN(pN)) continue;
       for (const apto of piso.apartamentos) {
-        const ext = porClave.get(claveDepto(pN, numeroDeId(apto.id)));
-        if (!ext) continue;
-
-        if (ESTADOS_VALIDOS.includes(ext.estado)) {
-          apto.estado = ext.estado;
-        }
-        if (typeof ext.disponibilidadText === 'string') {
-          apto.disponibilidadText = ext.disponibilidadText;
-        }
-        if (typeof ext.titulo === 'string') {
-          apto.datosEstaticos.titulo = ext.titulo;
-        }
-        if (typeof ext.tipologia === 'string') {
-          apto.datosEstaticos.tipologia = ext.tipologia;
-        }
-        apto.externo = { dbId: ext.dbId, numero: ext.numero };
+        const status = porCodigo.get(codigoDeUnidad(piso, apto));
+        // El CONFIG es toda la verdad: lo que no viene se ve NO_DISPONIBLE
+        const estado: EstadoUnidad = status !== undefined ? estadoInterno(status) : 'NO_DISPONIBLE';
+        apto.estado = estado;
+        apto.disponibilidadText = textoDisponibilidad(estado);
       }
     }
-  }
-
-  private parentOrigin(): string {
-    return environment.embed?.parentOrigin || '*';
   }
 
   private onMensaje = (event: MessageEvent): void => {
     // Solo mensajes provenientes de nuestro iframe padre
     if (!this.esEmbebido() || event.source !== window.parent) return;
 
-    const allowed = environment.embed?.allowedOrigins ?? ['*'];
-    if (!allowed.includes('*') && !allowed.includes(event.origin)) return;
+    // Origen validado: allowlist + wildcard https://*.skaleon.ai (embed-origins.ts).
+    // Si no pasa, el mensaje se ignora por completo.
+    if (!esOrigenAutorizado(event.origin, environment.embed)) return;
 
     if (!esMensajeEmbed(event.data)) return;
 
-    if (event.data.type === TIPO_MENSAJE.CONFIG && esConfigMsg(event.data)) {
+    // Aprendemos el origen validado: es el targetOrigin de todas nuestras
+    // respuestas (nunca '*'). Ya pasó allowlist + forma de sobre.
+    this.origenPadre = event.origin;
+
+    if (event.data.type === 'CONFIG' && esConfigMsg(event.data)) {
       const payload = event.data.payload as ConfigPayload;
-      this.deptosExternos.set(payload.deptos);
+      this.unidadesConfig.set(payload.units);
       this.configVersion.update((v) => v + 1);
     }
   };

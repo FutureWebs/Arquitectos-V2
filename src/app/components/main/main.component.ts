@@ -9,7 +9,7 @@ import { SidenavComponent } from '../sidenav/sidenav.component';
 import { GalleryCarouselComponent } from '../gallery-carousel/gallery-carousel.component';
 import { MediaPreloadService } from '../../services/media-preload.service';
 import { ParentBridgeService } from '../../services/parent-bridge.service';
-import { DeptoExterno } from '../../models/embed-protocol';
+import { UnidadExterna } from '../../models/embed-protocol';
 
 type AppState = 'INICIO' | 'NAVEGANDO_360' | 'ADENTRO';
 type Perspectiva = 'FRENTE' | 'DERECHA' | 'IZQUIERDA';
@@ -57,6 +57,9 @@ export class MainComponent {
   currentVideoUrl = signal<string>('');
 
   mostrarOverlay = computed(() => this.estadoActual() === 'ADENTRO' && !this.isAnimating());
+
+  /** Modo embebido (iframe del showroom): UI reducida al recorrido — ver docs/embed-protocol.md */
+  readonly embebido = this.bridge.esEmbebido();
 
   // Contornos clickeables del edificio por perspectiva (coords en lienzo 1920x1080)
   private readonly contornosEdificio: Record<Perspectiva, { d: string; x: number; y: number }> = {
@@ -184,13 +187,22 @@ export class MainComponent {
       }
     });
 
-    // Info verídica de la web padre (iframe): parchea estados/nombres de los
-    // deptos cuando llega el CONFIG o cuando Firestore reemplaza los pisos.
+    // APP_READY 2.0: se envía cuando la PRIMERA IMAGEN ya está en pantalla
+    // (no en ngOnInit — regla del contrato), con los códigos de las unidades
+    // dibujadas. El flag garantiza que se envíe una sola vez.
     effect(() => {
-      const cfg: DeptoExterno[] | null = this.bridge.deptosExternos();
+      if (this.isLoading() || this.appReadyEnviado) return;
+      this.appReadyEnviado = true;
+      this.bridge.avisarListo(this.bridge.codigosDibujados(this.buildingService.pisosBase));
+    });
+
+    // Info verídica de la web padre (iframe): aplica el CONFIG 2.0 por código
+    // de Skale On (reemplazo total) cuando llega o cuando cargan los pisos.
+    effect(() => {
+      const cfg: UnidadExterna[] | null = this.bridge.unidadesConfig();
       const pisos = this.buildingService.edificioPisos();
       if (cfg && pisos.length) {
-        this.bridge.parchearDeptos(pisos, cfg);
+        this.bridge.aplicarConfig(pisos, cfg);
       }
     });
 
@@ -218,10 +230,9 @@ export class MainComponent {
 
     // Warm-up: precarga los pósters del 360 en idle (cubre también la transición de intro)
     this.precargarPosters360();
-
-    // Avisamos a la web padre (iframe) que estamos listas para recibir el CONFIG
-    this.bridge.avisarListo();
   }
+
+  private appReadyEnviado = false;
 
   abrirMenuPrincipal() {
     this.isSidenavOpen.set(true);
@@ -461,6 +472,9 @@ export class MainComponent {
   }
 
   toggleFullscreen() {
+    // Modo embebido: la pantalla completa es del showroom (pide la página
+    // entera desde fuera del iframe). Adentro no la ofrecemos ni la llamamos.
+    if (this.embebido || !document.fullscreenEnabled) return;
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().then(() => {
         this.isFullscreen.set(true);
@@ -472,10 +486,12 @@ export class MainComponent {
     }
   }
 
-  // Clic en un depto: en modo embebido se avisa a la web padre (que abre SU modal);
-  // sin padre no hay modal local (funcionalidad eliminada en la rama experimental).
+  // Clic en una unidad: en modo embebido se avisa a la web padre con el código
+  // (UNIT_SELECTED 2.0, ella abre SU ficha); sin padre no hay acción local.
   onDeptoClick(apto: Apartment) {
-    this.bridge.notificarDepto(apto);
+    const piso = this.pisoActual();
+    if (!piso) return;
+    this.bridge.notificarUnidad(this.bridge.codigoDe(piso, apto));
   }
 
   // Método dedicado para manejar el cambio de piso seleccionado

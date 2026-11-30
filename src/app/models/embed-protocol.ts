@@ -1,36 +1,53 @@
 /**
- * Protocolo de comunicación iframe (web padre React ↔ web hija Angular)
+ * Protocolo de comunicación iframe (web padre React/Skale On ↔ web hija Angular)
  * mediante window.postMessage + evento 'message'.
  *
- * Secuencia:
- *   1. Hija carga          → envía { type: 'APP_READY' }
- *   2. Padre responde      → envía { type: 'CONFIG', payload: { deptos: [...] } }
- *   3. Hija pinta badges   → pisa estado/título/número según la info del padre
- *   4. Clic en un depto    → envía { type: 'DEPTO_SELECTED', payload: { depto: {...} } }
- *      y el padre abre SU modal
+ * Versión 2.0 (pedido del equipo de React — ver docs/new-changes.md):
+ *   1. Hija carga + primera imagen en pantalla → envía { type: 'APP_READY',
+ *      payload: { units: [...] } } con los códigos de todas las unidades dibujadas
+ *   2. Padre responde → envía { type: 'CONFIG', payload: { units: [{code,status}] } }
+ *      (reemplazo TOTAL: lo que no viene queda NO_DISPONIBLE)
+ *   3. Hija pinta los 4 estados según el CONFIG (sin Firestore en embebido)
+ *   4. Clic en una unidad → envía { type: 'UNIT_SELECTED', payload: { code } }
+ *      y el padre abre SU ficha; la hija no abre nada propio
+ *
+ * El código es el de Skale On (lista de precios): texto de hasta 30 caracteres.
+ * Es también el rótulo visible en el plano.
+ *
+ * Seguridad: solo se acepta mensaje que llega exactamente de window.parent con
+ * un origen dentro de la allowlist (ver parent-bridge.service.ts).
  *
  * Ver docs/embed-protocol.md para el contrato completo y el ejemplo en React.
  */
 
+import { Apartment, Floor } from './building.models';
+
 /** Identidad de esta app al enviar mensajes. */
 export const SOURCE_HIJA = 'torre-angular';
 
-/** Versión del protocolo. */
-export const PROTOCOLO_VERSION = '1.0';
+/** Versión del protocolo. Skale On elige cómo interpretar por este campo. */
+export const PROTOCOLO_VERSION = '2.0';
 
-/** Tipos de mensaje soportados. */
+/** Tipos de mensaje soportados (2.0). */
 export const TIPO_MENSAJE = {
   APP_READY: 'APP_READY',
   CONFIG: 'CONFIG',
-  DEPTO_SELECTED: 'DEPTO_SELECTED',
+  UNIT_SELECTED: 'UNIT_SELECTED',
 } as const;
 
 export type TipoMensaje = (typeof TIPO_MENSAJE)[keyof typeof TIPO_MENSAJE];
 
-/** Estados válidos (los mismos valores que usa el cliente). */
-export type EstadoDepto = 'DISPONIBLE' | 'RESERVADO' | 'VENDIDO';
+/** Estados del protocolo (valores en inglés, los que manda Skale On). */
+export type StatusUnidad = 'AVAILABLE' | 'RESERVED' | 'SOLD' | 'UNAVAILABLE';
 
-export const ESTADOS_VALIDOS: readonly EstadoDepto[] = ['DISPONIBLE', 'RESERVADO', 'VENDIDO'];
+/** Longitud máxima del código según el contrato. */
+export const CODIGO_MAX_LENGTH = 30;
+
+/**
+ * Estados internos del modelo de datos (data.json / Firestore / vista).
+ * NO_DISPONIBLE es el "no disponible" del contrato (UNAVAILABLE en el protocolo).
+ */
+export type EstadoUnidad = 'DISPONIBLE' | 'RESERVADO' | 'VENDIDO' | 'NO_DISPONIBLE';
 
 /** Envelope común de todos los mensajes intercambiados. */
 export interface MensajeEmbed<T = unknown> {
@@ -40,59 +57,45 @@ export interface MensajeEmbed<T = unknown> {
   payload: T;
 }
 
-/** Depto tal como lo envía el padre (info verídica de su base de datos). */
-export interface DeptoExterno {
-  /** Id de la DB del cliente — se devuelve en DEPTO_SELECTED para que él busque su registro. */
-  dbId: string;
-  piso: number | string;
-  numero: number | string;
-  titulo?: string;
-  estado: EstadoDepto;
-  disponibilidadText?: string;
-  tipologia?: string;
-  precio?: number | string;
-  [clave: string]: unknown;
+/** Unidad según el CONFIG del padre: código de Skale On + estado. */
+export interface UnidadExterna {
+  code: string;
+  status: StatusUnidad;
 }
 
-/** Payload recibido en CONFIG. */
+/** Payload recibido en CONFIG (2.0): lista completa de unidades. */
 export interface ConfigPayload {
-  deptos: DeptoExterno[];
+  units: UnidadExterna[];
 }
 
-/** Snapshot del depto devuelto al padre al hacer clic. */
-export interface DeptoSeleccionado {
-  dbId?: string;
-  id: string;
-  piso: string;
-  numero: string;
-  titulo: string;
-  estado: string;
-  /** Etiqueta visible en el badge, ej: "1-11". */
-  badge: string;
+/** Payload enviado en APP_READY (2.0): códigos dibujados por la hija. */
+export interface AppReadyPayload {
+  units: string[];
 }
 
-/** Payload enviado en DEPTO_SELECTED. */
-export interface DeptoSelectedPayload {
-  depto: DeptoSeleccionado;
+/** Payload enviado en UNIT_SELECTED (2.0): solo el código tocado. */
+export interface UnitSelectedPayload {
+  code: string;
 }
 
-/** Mensaje APP_READY (hija → padre). */
-export function mensajeAppReady(): MensajeEmbed<null> {
+/** Mensaje APP_READY (hija → padre). Con `targetOrigin` puede ir con '*'
+ *  porque todavía no se conoce al padre y no lleva datos de nadie. */
+export function mensajeAppReady(codigos: string[]): MensajeEmbed<AppReadyPayload> {
   return {
     source: SOURCE_HIJA,
     type: TIPO_MENSAJE.APP_READY,
     version: PROTOCOLO_VERSION,
-    payload: null,
+    payload: { units: codigos },
   };
 }
 
-/** Mensaje DEPTO_SELECTED (hija → padre). */
-export function mensajeDeptoSelected(depto: DeptoSeleccionado): MensajeEmbed<DeptoSelectedPayload> {
+/** Mensaje UNIT_SELECTED (hija → padre): el código de la unidad tocada. */
+export function mensajeUnitSelected(code: string): MensajeEmbed<UnitSelectedPayload> {
   return {
     source: SOURCE_HIJA,
-    type: TIPO_MENSAJE.DEPTO_SELECTED,
+    type: TIPO_MENSAJE.UNIT_SELECTED,
     version: PROTOCOLO_VERSION,
-    payload: { depto },
+    payload: { code },
   };
 }
 
@@ -103,16 +106,53 @@ export function esMensajeEmbed(data: unknown): data is MensajeEmbed {
   return typeof m.type === 'string' && typeof m.version === 'string' && 'payload' in m;
 }
 
-/** Guard: ¿es un CONFIG con un payload válido? */
+/** Guard: ¿es un CONFIG 2.0 con forma válida?
+ *  Rechaza el mensaje completo si alguna unidad no tiene la forma esperada
+ *  (se valida antes de usar cualquier dato del payload). */
 export function esConfigMsg(msg: MensajeEmbed): msg is MensajeEmbed<ConfigPayload> {
   if (msg.type !== TIPO_MENSAJE.CONFIG) return false;
   const payload = msg.payload as ConfigPayload | null;
-  return !!payload && Array.isArray(payload.deptos);
+  if (!payload || !Array.isArray(payload.units)) return false;
+  return payload.units.every(
+    (u) =>
+      !!u &&
+      typeof u === 'object' &&
+      typeof (u as UnidadExterna).code === 'string' &&
+      (u as UnidadExterna).code.length > 0 &&
+      (u as UnidadExterna).code.length <= CODIGO_MAX_LENGTH &&
+      typeof (u as UnidadExterna).status === 'string'
+  );
 }
 
-/** Normaliza piso/número para el match (acepta "1", 1, " 1 "). */
-export function claveDepto(piso: number | string, numero: number | string): string {
-  return `${Number(piso)}-${Number(numero)}`;
+/**
+ * Estado interno desde un status del protocolo.
+ * Un valor desconocido se toma como UNAVAILABLE → NO_DISPONIBLE (regla del contrato).
+ */
+export function estadoInterno(status: StatusUnidad): EstadoUnidad {
+  switch (status) {
+    case 'AVAILABLE':
+      return 'DISPONIBLE';
+    case 'RESERVED':
+      return 'RESERVADO';
+    case 'SOLD':
+      return 'VENDIDO';
+    default:
+      return 'NO_DISPONIBLE';
+  }
+}
+
+/** Texto de disponibilidad derivado del estado interno (para vista/datos). */
+export function textoDisponibilidad(estado: EstadoUnidad): string {
+  switch (estado) {
+    case 'DISPONIBLE':
+      return 'Disponible';
+    case 'RESERVADO':
+      return 'Reservado';
+    case 'VENDIDO':
+      return 'Vendido';
+    default:
+      return 'No disponible';
+  }
 }
 
 /** Extrae el número de depto de nuestro id interno ("P1-Apto-11" → 11). */
@@ -120,4 +160,24 @@ export function numeroDeId(id: string): number {
   const partes = id.split('-Apto-');
   const n = Number(partes[1]);
   return Number.isNaN(n) ? -1 : n;
+}
+
+/**
+ * Código de Skale On de una unidad: el campo `code` de data.json si existe
+ * (identidad dada por la lista de precios), si no se deriva `piso-número`,
+ * que es el rótulo histórico del plano para este edificio.
+ */
+export function codigoDeUnidad(piso: Pick<Floor, 'nombre'>, apto: Pick<Apartment, 'id' | 'code'>): string {
+  return apto.code ?? `${piso.nombre}-${numeroDeId(apto.id)}`;
+}
+
+/** Todos los códigos dibujados (para APP_READY), en orden de pisos. */
+export function codigosDibujados(pisos: Floor[]): string[] {
+  const codigos: string[] = [];
+  for (const piso of pisos) {
+    for (const apto of piso.apartamentos) {
+      codigos.push(codigoDeUnidad(piso, apto));
+    }
+  }
+  return codigos;
 }
