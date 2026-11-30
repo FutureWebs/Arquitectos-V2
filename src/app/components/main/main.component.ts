@@ -12,7 +12,7 @@ import { ParentBridgeService } from '../../services/parent-bridge.service';
 import { DeptoExterno } from '../../models/embed-protocol';
 
 type AppState = 'INICIO' | 'NAVEGANDO_360' | 'ADENTRO';
-type Perspectiva = 'FRENTE' | 'DERECHA' | 'IZQUIERDA';
+type Perspectiva = 'FRENTE' | 'DERECHA' | 'IZQUIERDA' | 'DETRAS';
 
 interface VideoStep {
   video: string;
@@ -71,6 +71,10 @@ export class MainComponent {
     IZQUIERDA: {
       d: 'M47.0206 15.5108V49.5108L0.520599 42.0108L22.5206 682.011L121.021 738.011V766.511L136.021 760.011L173.021 780.511L325.521 692.511L344.521 18.5108L233.021 0.510803L169.521 11.0108L120.021 0.510803L47.0206 15.5108Z',
       x: 783, y: 162
+    },
+    DETRAS: {
+      d: 'M0.514542 26.5069L107.515 7.50693L217.515 26.5069V9.50693L261.515 0.506927L342.015 11.5069L317.515 721.007L231.015 766.507L22.5145 669.507L0.514542 26.5069Z',
+      x: 789, y: 151
     }
   };
 
@@ -154,14 +158,6 @@ export class MainComponent {
   constructor() {
 
     effect(() => {
-      const pisos = this.edificioCompleto();
-      if (pisos.length > 0 && !this.pisoActual()) {
-        const pisoDefault = pisos.find(f => f.nombre === 'T2') || pisos[0];
-        this.pisoActual.set(pisoDefault);
-      }
-    });
-
-    effect(() => {
       const llegoAlTop = this.mostrarOverlay();
       const enPortrait = window.matchMedia('(orientation: portrait)').matches;
       if (llegoAlTop && this.esTactil && enPortrait) {
@@ -183,6 +179,7 @@ export class MainComponent {
         this.precargarPosters360();
       }
     });
+
 
     // Info verídica de la web padre (iframe): parchea estados/nombres de los
     // deptos cuando llega el CONFIG o cuando Firestore reemplaza los pisos.
@@ -292,6 +289,7 @@ export class MainComponent {
     }
   }
 
+//TODO
   private precargarPosters360() {
     const urls = [
       `${this.pathFotos}home.webp`,
@@ -398,7 +396,9 @@ export class MainComponent {
     } else if (this.perspectivaActual() === 'IZQUIERDA') {
       this.ejecutarSecuencia([{ video: 'home_izquierda_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' }]);
     } else if (this.perspectivaActual() === 'DERECHA') {
-      this.ejecutarSecuencia([{ video: 'derecha_izquierda.mp4', poster: 'home_izquierda.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'IZQUIERDA' }]);
+      this.ejecutarSecuencia([{ video: 'derecha_detras.mp4', poster: 'detras.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'DETRAS' }]);
+    } else if (this.perspectivaActual() === 'DETRAS') {
+      this.ejecutarSecuencia([{ video: 'detras_izquierda.mp4', poster: 'home_izquierda.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'IZQUIERDA' }]);
     }
   }
 
@@ -408,21 +408,26 @@ export class MainComponent {
     } else if (this.perspectivaActual() === 'DERECHA') {
       this.ejecutarSecuencia([{ video: 'home_derecha_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' }]);
     } else if (this.perspectivaActual() === 'IZQUIERDA') {
-      this.ejecutarSecuencia([{ video: 'izquierda_derecha.mp4', poster: 'home_derecha.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'DERECHA' }]);
+      this.ejecutarSecuencia([{ video: 'izquierda_detras.mp4', poster: 'detras.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'DETRAS' }]);
+    } else if (this.perspectivaActual() === 'DETRAS') {
+      this.ejecutarSecuencia([{ video: 'detras_derecha.mp4', poster: 'home_derecha.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'DERECHA' }]);
     }
   }
 
   entrarEdificio() {
     const sequence: VideoStep[] = [];
     if (this.perspectivaActual() === 'DERECHA') {
-      sequence.push({ video: 'home_derecha_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
+      sequence.push({ video: 'derecha_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     } else if (this.perspectivaActual() === 'IZQUIERDA') {
-      sequence.push({ video: 'home_izquierda_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
+      sequence.push({ video: 'izquierda_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
+    } else if (this.perspectivaActual() === 'FRENTE') {
+      sequence.push({ video: 'home_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
+    } else if (this.perspectivaActual() === 'DETRAS') {
+      sequence.push({ video: 'detras_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     }
-    sequence.push({ video: 'top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     const pisos = this.edificioCompleto();
     if (pisos.length > 0) {
-      const pisoDefault = pisos.find(f => f.nombre === 'T2') || pisos[0];
+      const pisoDefault = pisos.find(f => f.nombre === 'T') || pisos[0];
       this.pisoActual.set(pisoDefault);
     }
     this.ejecutarSecuencia(sequence);
@@ -454,6 +459,9 @@ export class MainComponent {
         sequence.push({ video: 'home_derecha_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
       } else if (this.perspectivaActual() === 'IZQUIERDA') {
         sequence.push({ video: 'home_izquierda_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
+      } else if (this.perspectivaActual() === 'DETRAS') {
+        sequence.push({ video: 'detras_derecha.mp4', poster: 'home_derecha.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
+        sequence.push({ video: 'home_derecha_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
       }
       sequence.push({ video: 'intro_reverse.mp4', poster: 'intro.webp', targetState: 'INICIO', targetPerspectiva: 'FRENTE' });
     }
