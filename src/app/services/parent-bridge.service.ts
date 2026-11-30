@@ -5,12 +5,15 @@ import { esEmbebido, esOrigenAutorizado } from '../models/embed-origins';
 import {
   ConfigPayload,
   EstadoUnidad,
+  FocusUnitPayload,
   StatusUnidad,
+  TIPO_MENSAJE,
   UnidadExterna,
   codigoDeUnidad,
   codigosDibujados,
   estadoInterno,
   esConfigMsg,
+  esFocusUnitMsg,
   esMensajeEmbed,
   mensajeAppReady,
   mensajeUnitSelected,
@@ -44,6 +47,14 @@ export class ParentBridgeService {
 
   /** Se incrementa con cada CONFIG recibido (para refrescar la vista). */
   configVersion = signal(0);
+
+  /**
+   * Último FOCUS_UNIT recibido (showroom → 3D: "Ver en 3D").
+   * El `seq` hace que re-enviar el MISMO código vuelva a disparar la acción
+   * (un signal con el mismo string no notificaría cambios).
+   */
+  focusSolicitado = signal<{ code: string; seq: number } | null>(null);
+  private focusSeq = 0;
 
   /** Origen validado del padre, aprendido del primer mensaje aceptado.
    *  Es el targetOrigin de todas nuestras respuestas (nunca '*'). */
@@ -125,6 +136,12 @@ export class ParentBridgeService {
       const payload = event.data.payload as ConfigPayload;
       this.unidadesConfig.set(payload.units);
       this.configVersion.update((v) => v + 1);
+    }
+
+    // "Ver en 3D": abrir el piso de la unidad y resaltarla (FOCUS_UNIT 2.0)
+    if (event.data.type === TIPO_MENSAJE.FOCUS_UNIT && esFocusUnitMsg(event.data)) {
+      const payload = event.data.payload as FocusUnitPayload;
+      this.focusSolicitado.set({ code: payload.code, seq: ++this.focusSeq });
     }
   };
 }

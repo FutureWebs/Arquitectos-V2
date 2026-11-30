@@ -15,6 +15,8 @@ export class EdificioOverlay {
   @Input({ required: true }) listaPisos: Floor[] = [];
   @Input() isVisible = false;
   @Input() isFullscreen = false;
+  /** Código de la unidad a resaltar (FOCUS_UNIT del showroom) — ver main.component */
+  @Input() unidadResaltada: string | null = null;
 
   @Output() backPressed = new EventEmitter<void>();
   @Output() toggleFullscreen = new EventEmitter<void>();
@@ -39,6 +41,11 @@ export class EdificioOverlay {
     // Rótulo = código de Skale On (protocolo 2.0): el campo `code` de data.json
     // o, si falta, el derivado `piso-número` (mismo formato histórico del plano).
     return codigoDeUnidad(this.floorData, apto);
+  }
+
+  /** ¿Es la unidad que el showroom pidió "ver en 3D"? (FOCUS_UNIT) */
+  esResaltado(apto: Apartment): boolean {
+    return this.unidadResaltada !== null && this.deptoNumero(apto) === this.unidadResaltada;
   }
 
   /** Ancho de la píldora del badge según el largo del código (mín. el ancho clásico). */

@@ -7,8 +7,6 @@
   transition: opacity 0.4s ease;
   z-index: 40;
 
-  /* Permitimos scroll horizontal y ocultamos el vertical */
-  overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -17,7 +15,8 @@
   height: 100vh;
   display: flex;
   align-items: center;         /* Centra verticalmente igual que el video */
-  justify-content: flex-start; /* Permite empezar el scroll desde la izquierda */
+  justify-content: center;     /* Fase 5: plano ENTERO al centro (contain) */
+  overflow-x: hidden;
 }
 
 .overlay.visible {
@@ -29,21 +28,66 @@
   display: none;
 }
 
+/* FASE 5 — Forma de la imagen:
+   El plano se dimensiona en CONTAIN (min) → siempre ENTERO al centro con
+   margen, en cualquier forma de ventana (21:9, 4:3, vertical). El fondo
+   extendido (.floor-backdrop, más abajo) llena los bordes. */
 .canvas-container {
   position: relative;
-  /* Toma el mayor valor para cubrir toda la pantalla SIN perder jamás la relación 1920x1080 */
-  width: max(100vw, calc(100vh * (1920 / 1080)));
-  height: max(100vh, calc(100vw * (1080 / 1920)));
+  z-index: 1;
+  width: min(100vw, calc(100vh * (1920 / 1080)));
+  height: min(100vh, calc(100vw * (1080 / 1920)));
   flex-shrink: 0;
   margin: 0;
 }
 
-/* En PC (pantallas anchas), centramos horizontalmente si sobra ancho */
-@media (min-width: 1024px) {
+/* TÁCTILES (teléfono/tablet): como hoy — COVER + scroll horizontal, para
+   que en vertical el plano siga siendo desplazable y las unidades tocables
+   (contrato § Teléfono). El primer grupo cubre browsers sin `pointer`. */
+@media (hover: none), (pointer: coarse) {
+  .overlay {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .canvas-container {
+    width: max(100vw, calc(100vh * (1920 / 1080)));
+    height: max(100vh, calc(100vw * (1080 / 1920)));
+  }
+}
+
+/* Landscape de teléfono: como hoy — el plano llena el ancho
+   (recorte mínimo de calles arriba/abajo), badges más grandes */
+@media (hover: none) and (max-width: 1023px) and (min-aspect-ratio: 16/9),
+       (pointer: coarse) and (max-width: 1023px) and (min-aspect-ratio: 16/9) {
   .overlay {
     justify-content: center;
-    overflow-x: hidden; /* En PC no hace falta barra de scroll horizontal */
   }
+
+  .canvas-container {
+    width: 100vw;
+    height: auto;
+    margin: 0;
+  }
+
+  .badge-text {
+    font-size: 15px;
+  }
+}
+
+/* FONDO EXTENDIDO del plano: la vista satelital (misma imagen, cover +
+   blur) cubre TODA la ventana detrás del plano en contain. position: fixed
+   con sangrado: el blur no llega al borde visible y no genera scrollbars.
+   En táctiles queda oculto detrás del plano en cover (sin cambio visual). */
+.floor-backdrop {
+  position: fixed;
+  top: -40px;
+  left: -40px;
+  width: calc(100vw + 80px);
+  height: calc(100vh + 80px);
+  object-fit: cover;
+  filter: blur(30px);
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* Tanto la foto como el SVG ocupan exactamente el 100% de ese contenedor único */
@@ -104,6 +148,30 @@
 .apto-badge.vendido .status-dot { fill: var(--color-sold); }
 .apto-badge.no_disponible .status-dot { fill: var(--color-unavailable); }
 
+/* --- FOCUS_UNIT: la unidad que el showroom pidió "ver en 3D" ---
+   Pulso dorado en el badge + contorno del polígono para que salte a la vista
+   sin importar el estado de la unidad. */
+.apto-path.resaltado {
+  fill: rgba(212, 185, 138, 0.16);
+  stroke: var(--color-accent-text);
+  stroke-width: 3;
+}
+
+.apto-badge.resaltado .badge-container-bg {
+  stroke: var(--color-accent-text);
+  stroke-width: 2.5;
+  animation: resaltado-pulso 1.1s ease-in-out infinite;
+}
+
+.apto-badge.resaltado .status-dot {
+  animation: resaltado-pulso 1.1s ease-in-out infinite;
+}
+
+@keyframes resaltado-pulso {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(212, 185, 138, 0)); }
+  50% { filter: drop-shadow(0 0 8px rgba(212, 185, 138, 0.9)); }
+}
+
 .badge-text {
   fill: var(--color-accent-text);
   font-size: 13px;
@@ -112,23 +180,9 @@
   letter-spacing: 0.02em;
 }
 
-/* Mobile landscape (>=16:9): el plano llena el ancho (recorte mínimo de
-   calles arriba/abajo), queda centrado y los badges crecen para leerse */
-@media (max-width: 1023px) and (min-aspect-ratio: 16/9) {
-  .overlay {
-    justify-content: center;
-  }
-
-  .canvas-container {
-    width: 100vw;
-    height: auto;
-    margin: 0;
-  }
-
-  .badge-text {
-    font-size: 15px;
-  }
-}
+/* (El bloque "Mobile landscape" que vivía aquí pasó arriba, condicionado a
+   dispositivos táctiles, para que un iframe de desktop angosto reciba
+   contain y no el recorte cover.) */
 
 .status-dot {
   transition: fill 0.2s ease;

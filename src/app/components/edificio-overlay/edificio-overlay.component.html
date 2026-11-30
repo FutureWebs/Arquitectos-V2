@@ -1,4 +1,7 @@
 <div class="overlay" [class.visible]="isVisible" #overlayContainer>
+  <!-- Fondo extendido (Fase 5): la vista satelital en cover+blur cubre
+       TODA la ventana detrás del plano en contain -->
+  <img class="floor-backdrop" [src]="floorData.planoFondoSvg" alt="" aria-hidden="true" />
   <!-- Contenedor con ancho fijo idéntico al Canva (1920x1080) -->
   <div class="canvas-container" >
     <img [src]="floorData.planoFondoSvg" class="bg-img" [attr.alt]="'floor_alt' | translate"  />
@@ -10,6 +13,7 @@
         <path
           [attr.d]="apto.svgPathCode"
           [class]="'apto-path ' + apto.estado.toLowerCase()"
+          [class.resaltado]="esResaltado(apto)"
           (click)="apartmentSelected.emit(apto)"
         />
       }
@@ -18,6 +22,7 @@
       @for (apto of floorData.apartamentos; track apto.id) {
         @if (apto.badgeCoords) {
           <g [class]="'apto-badge ' + apto.estado.toLowerCase()"
+             [class.resaltado]="esResaltado(apto)"
              [attr.transform]="'translate(' + apto.badgeCoords.x + ',' + apto.badgeCoords.y + ')'"
              (click)="apartmentSelected.emit(apto)">
 

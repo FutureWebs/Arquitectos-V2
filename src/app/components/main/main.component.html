@@ -1,5 +1,12 @@
 <div class="video-container">
 
+  <!-- Fondo extendido (Fase 5): llena TODA la ventana (cover) detrás del
+       contenido en contain. En 16:9 exacto queda cubierto por completo. -->
+  <img class="backdrop-layer"
+       [src]="backdropPoster()"
+       alt=""
+       aria-hidden="true" />
+
   @if (isLoading() && !embebido) {
     <div class="loading-screen">
       <div class="spinner"></div>
@@ -117,6 +124,7 @@
       [floorData]="pisoActual()!"
       [listaPisos]="edificioCompleto()"
       [isFullscreen]="isFullscreen()"
+      [unidadResaltada]="unidadResaltada()"
       (backPressed)="volverAtras()"
       (toggleFullscreen)="toggleFullscreen()"
       (floorChanged)="onFloorChanged($event)"
@@ -170,4 +178,13 @@
     {{ 'orientation_ok' | translate }}
   </button>
 </div>
+
+<!-- Lectura interna (?debug=1): solo para el showroom de prueba — no es UI -->
+@if (debugActivo) {
+  <div class="debug-readout">
+    <div>viewport {{ debugVw() }}×{{ debugVh() }} · video {{ usa720p ? '720p' : '1080p' }} · {{ currentVideoUrl() || '—' }}</div>
+    <div>estado {{ estadoActual() }} · piso {{ pisoActual()?.nombre ?? '—' }} · foco {{ unidadResaltada() ?? '—' }}</div>
+    <div>idioma {{ theme.currentLanguage() }}</div>
+  </div>
+}
 </div>

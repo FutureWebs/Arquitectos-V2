@@ -9,7 +9,8 @@ import { SidenavComponent } from '../sidenav/sidenav.component';
 import { GalleryCarouselComponent } from '../gallery-carousel/gallery-carousel.component';
 import { MediaPreloadService } from '../../services/media-preload.service';
 import { ParentBridgeService } from '../../services/parent-bridge.service';
-import { UnidadExterna } from '../../models/embed-protocol';
+import { ThemeService } from '../../services/theme.service';
+import { UnidadExterna, codigoDeUnidad } from '../../models/embed-protocol';
 
 type AppState = 'INICIO' | 'NAVEGANDO_360' | 'ADENTRO';
 type Perspectiva = 'FRENTE' | 'DERECHA' | 'IZQUIERDA';
@@ -36,7 +37,17 @@ export class MainComponent {
 
   @ViewChild('mainVideo') videoElement!: ElementRef<HTMLVideoElement>;
 
-  private pathVideos = 'videos/';
+  /**
+   * Versión de video elegida ANTES de asignar el src (contrato § Videos):
+   * en pantallas táctiles o angostas usamos los720p empaquetados en
+   * videos/720p/ (-30% de descarga); en desktop, los1080p originales.
+   */
+  readonly usa720p =
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+
+  /** Base de las transiciones:1080p (desktop) o720p (móvil) */
+  private readonly pathVideos = this.usa720p ? 'videos/720p/' : 'videos/';
   private pathFotos = 'fotos/';
 
   isSidenavOpen = signal<boolean>(false);
@@ -54,12 +65,40 @@ export class MainComponent {
   pisoActual = signal<Floor | null>(null);
 
   currentPoster = signal<string>(`${this.pathFotos}intro.webp`);
+  /**
+   * Fondo extendido (Fase 5): copia del póster en COVERAGE que llena la
+   * ventana por detrás del contenido en CONTAIN. Solo cambia en onVideoEnded
+   * (corte atómico junto con el video→póster) — NO en el bloque 2 de
+   * onVideoTimeUpdate, para que el fondo no "salte" a mitad del vuelo.
+   */
+  backdropPoster = signal<string>(`${this.pathFotos}intro.webp`);
   currentVideoUrl = signal<string>('');
 
   mostrarOverlay = computed(() => this.estadoActual() === 'ADENTRO' && !this.isAnimating());
 
   /** Modo embebido (iframe del showroom): UI reducida al recorrido — ver docs/embed-protocol.md */
   readonly embebido = this.bridge.esEmbebido();
+
+  /** FOCUS_UNIT (2.0): código de la unidad que el showroom pidió "ver en 3D" (resaltada). */
+  unidadResaltada = signal<string | null>(null);
+
+  /** Seq del último FOCUS_UNIT ya aplicado (evita re-aplicar cuando cambian los pisos). */
+  private focusConsumido = -1;
+
+  // --- Lectura interna para el showroom de prueba (?debug=1) ---
+  // No es parte de la UI: muestra viewport, calidad de video elegida, idioma
+  // y estado, para poder verificar el comportamiento desde el harness.
+  readonly debugActivo =
+    typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
+  readonly theme = inject(ThemeService);
+  readonly debugVw = signal(typeof window !== 'undefined' ? window.innerWidth : 0);
+  readonly debugVh = signal(typeof window !== 'undefined' ? window.innerHeight : 0);
+
+  @HostListener('window:resize')
+  onWindowResize() {
+    this.debugVw.set(window.innerWidth);
+    this.debugVh.set(window.innerHeight);
+  }
 
   // Contornos clickeables del edificio por perspectiva (coords en lienzo 1920x1080)
   private readonly contornosEdificio: Record<Perspectiva, { d: string; x: number; y: number }> = {
@@ -194,6 +233,40 @@ export class MainComponent {
       if (this.isLoading() || this.appReadyEnviado) return;
       this.appReadyEnviado = true;
       this.bridge.avisarListo(this.bridge.codigosDibujados(this.buildingService.pisosBase));
+    });
+
+    // FOCUS_UNIT 2.0: "Ver en 3D" desde la ficha del showroom → abrir ese
+    // piso y resaltar la unidad. El código es el trackeado principal: si los
+    // pisos llegan después, el effect se re-ejecuta y aplica recién ahí.
+    effect(() => {
+      const foco = this.bridge.focusSolicitado();
+      if (!foco || foco.seq === this.focusConsumido) return;
+      // No interrumpimos una animación en curso: el effect se re-ejecuta al
+      // terminar (lee isAnimating/estadoActual) y aplica entonces.
+      if (this.isAnimating()) return;
+
+      const pisos = this.buildingService.edificioPisos();
+      const piso = pisos.find(p =>
+        p.apartamentos.some(a => codigoDeUnidad(p, a) === foco.code)
+      );
+      if (!piso) {
+        // Sin pisos cargados aún: se re-ejecuta cuando lleguen (no consumir).
+        // Con pisos cargados: código desconocido → consumir para no reintentar.
+        if (pisos.length > 0) this.focusConsumido = foco.seq;
+        return;
+      }
+      this.focusConsumido = foco.seq;
+
+      if (this.estadoActual() !== 'ADENTRO') {
+        // Fuera del recorrido: entramos directo a ese piso
+        this.entrarEdificio(piso);
+      } else {
+        // Ya adentro: solo cambiamos de piso
+        this.pisoActual.set({ ...piso });
+        this.cdr.detectChanges();
+      }
+      // Se resalta al final: entrarEdificio/onFloorChanged limpian el resaltado previo
+      this.unidadResaltada.set(foco.code);
     });
 
     // Info verídica de la web padre (iframe): aplica el CONFIG 2.0 por código
@@ -387,6 +460,8 @@ export class MainComponent {
       // cargada y apuntando desde el bloque 2, así que es un cambio de
       // contenido casi imperceptible (el video termina en la misma escena).
       this.currentPoster.set(this.targetPosterForEnd);
+      // El fondo extendido cambia en el MISMO corte (nunca a mitad del vuelo)
+      this.backdropPoster.set(this.targetPosterForEnd);
       this.isVideoPlaying.set(false);
       this.posterOculto.set(false);
       this.estadoActual.set(this.pasoEnReproduccion.targetState);
@@ -423,7 +498,11 @@ export class MainComponent {
     }
   }
 
-  entrarEdificio() {
+  /**
+   * Entrar al edificio. Si se pasa `pisoDestino` (FOCUS_UNIT del showroom),
+   * aterriza directo en ese piso en vez del default T2.
+   */
+  entrarEdificio(pisoDestino?: Floor) {
     const sequence: VideoStep[] = [];
     if (this.perspectivaActual() === 'DERECHA') {
       sequence.push({ video: 'home_derecha_reverse.mp4', poster: 'home.webp', targetState: 'NAVEGANDO_360', targetPerspectiva: 'FRENTE' });
@@ -433,9 +512,11 @@ export class MainComponent {
     sequence.push({ video: 'top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     const pisos = this.edificioCompleto();
     if (pisos.length > 0) {
-      const pisoDefault = pisos.find(f => f.nombre === 'T2') || pisos[0];
+      const pisoDefault = pisoDestino || pisos.find(f => f.nombre === 'T2') || pisos[0];
       this.pisoActual.set(pisoDefault);
     }
+    // Entrada manual: se borra cualquier resaltado previo de FOCUS_UNIT
+    if (!pisoDestino) this.unidadResaltada.set(null);
     this.ejecutarSecuencia(sequence);
   }
 
@@ -497,6 +578,8 @@ export class MainComponent {
   // Método dedicado para manejar el cambio de piso seleccionado
   onFloorChanged(nuevoPiso: Floor) {
     this.pisoActual.set({ ...nuevoPiso });
+    // Cambio manual del usuario: se borra el resaltado de FOCUS_UNIT
+    this.unidadResaltada.set(null);
     this.cdr.detectChanges(); // Forzamos la detección de cambios
   }
 

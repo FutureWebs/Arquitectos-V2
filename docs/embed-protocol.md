@@ -1,6 +1,7 @@
 # Guía de integración — Recorrido 3D (Angular) dentro del showroom Skale On (React)
 
-> **Protocolo 2.0** (ver `docs/new-changes.md` para el pedido completo del equipo de React).
+> **Protocolo 2.0** (ver `docs/new-changes.md` para el pedido completo del equipo de React
+> y `docs/informe-de-cambios.md` para el informe formal de todo lo implementado).
 > Versión del sobre: `version: "2.0"`. Skale On elige cómo interpretar el primer
 > mensaje según este campo, así que este cambio no requiere coordinar el día.
 
@@ -12,13 +13,14 @@
   `{ source, type, version, payload }` con `version: "2.0"`.
 - **Todo pasa por el código de Skale On** (el de la lista de precios): es el
   identificador de la unidad, el rótulo visible en el plano y la clave del CONFIG.
-- Tres mensajes:
+- Cuatro mensajes:
 
   | Mensaje | Dirección | Cuándo | Payload |
   |---|---|---|---|
   | `APP_READY` | 3D → showroom | Cuando la primera imagen ya está en pantalla | `{ units: ["1-1", "1-2"] }` |
   | `CONFIG` | showroom → 3D | Al recibir `APP_READY` y con cada cambio de disponibilidad | `{ units: [{ code, status }] }` |
   | `UNIT_SELECTED` | 3D → showroom | Al tocar una unidad (polígono o rótulo) | `{ code: "1-11" }` |
+  | `FOCUS_UNIT` | showroom → 3D | Al tocar "Ver en 3D" en la ficha de una unidad | `{ code: "7-5" }` |
 
 - El `CONFIG` es **completo y reemplaza al anterior**: una unidad que no viene
   se ve `UNAVAILABLE` (rojo). Sin Firestore en modo embebido.
@@ -61,6 +63,9 @@ usuario toca una unidad
                                     (si cambió la disponibilidad:
                                      ◀── nuevo CONFIG ──
                                      repinta sin recargar)
+                                    usuario toca "Ver en 3D" en la ficha
+                                    ◀── FOCUS_UNIT {code} ──
+abre ese piso y resalta la unidad
 ```
 
 Reglas de timing:
@@ -162,10 +167,25 @@ Mapeo (`estadoInterno`):
 - La hija **no abre nada propio** al tocar: el showroom abre SU ficha.
 - Construcción: `mensajeUnitSelected(code)` · envío: `bridge.notificarUnidad(code)`.
 
-### 3.4 `FOCUS_UNIT` (deseable, pendiente)
+### 3.4 `FOCUS_UNIT` — showroom → 3D (recibido)
 
-Showroom → 3D: `{ code }` → abrir ese piso y resaltar la unidad. **Todavía no
-implementado** — está previsto como paso posterior.
+Showroom → 3D: `{ code }` → el 3D **abre el piso donde está esa unidad y la
+resalta** (contorno dorado + pulso en el badge), sin importar su estado.
+
+- Es el flujo "Ver en 3D" desde la ficha de una unidad en el showroom.
+- Si el usuario está **fuera** del recorrido: entra directo al edificio en ese
+  piso (reproduce la transición habitual). Si está **adentro**: solo cambia de
+  piso.
+- Re-enviar el **mismo código** vuelve a disparar la acción (se tracking por
+  secuencia, no por valor).
+- Un `code` desconocido o con forma inválida se **ignora** en silencio (nunca
+  rompe la vista).
+- Cambiar de piso **manualmente** en el selector borra el resaltado.
+- No requiere que haya llegado un `CONFIG` previo; si los pisos aún no se
+  cargaron, la acción se aplica apenas estén listos.
+- Forma del sobre: `{ type: 'FOCUS_UNIT', version: '2.0', payload: { code } }`
+  · guard: `esFocusUnitMsg(msg)` · señal: `bridge.focusSolicitado`.
+- **Sin respuesta hacia el padre** (es un comando, no un handshake).
 
 ---
 
@@ -225,7 +245,25 @@ rótulo del plano. `status`: su estado en los cuatro valores del contrato.
 Cada `CONFIG` reemplaza al anterior **entero**: manden siempre la lista completa
 de unidades, no solo los cambios.
 
-### 4.5 Casos borde a contemplar
+### 4.5 Enviar `FOCUS_UNIT` ("Ver en 3D" desde la ficha)
+
+```ts
+// El mismo iframe donde ya le mandan el CONFIG (mismo contentWindow)
+iframe.contentWindow?.postMessage(
+  {
+    source: 'skaleon-showroom',
+    type: 'FOCUS_UNIT',
+    version: '2.0',
+    payload: { code: unidad.code },   // código exacto de su lista de precios
+  },
+  'https://3d.skaleon.ai'            // origen del 3D (su allowlist)
+);
+```
+
+No esperen respuesta: es un comando. Pueden enviarlo aunque el 3D aún esté en
+la pantalla de inicio — entra solo.
+
+### 4.6 Casos borde a contemplar
 
 - El `CONFIG` puede llegar antes de que el 3D pinte el primer piso → se aplica
   cuando cargue.
@@ -242,8 +280,9 @@ y la config en `src/environments/environment*.ts`:
 - **Producción**: `allowedPatterns: ["https://*.skaleon.ai"]` + lista exacta
   vacía. Sin orígenes localhost.
 - **Desarrollo**: mismo wildcard + `http://localhost:5173` (showroom dev de
-  Skale On), `http://localhost:4400` (nuestro arnés) y `http://localhost:4200`
-  (ng serve).
+  Skale On), `http://localhost:4400` (nuestro arnés), `http://localhost:4200`
+  (ng serve) y `http://localhost:4500` (Showroom-Test, simulador con selector
+  de idioma).
 
 El wildcard parsea la URL (no es un suffix-match ingenuo): exige protocolo
 `https:`, forma canónica de origin (sin path/credenciales/puerto) y hostname
@@ -280,6 +319,8 @@ Su lado:
 | No se pintan estados nuevos | El `CONFIG` no pasó la validación (revisen `units` y `status`) o el origen no está en la allowlist |
 | Todo en rojo | El `CONFIG` no incluye esas unidades (reemplazo total) o llegó vacío |
 | No sale `UNIT_SELECTED` | Todavía no llegó un `CONFIG` válido (no hay origen aprendido) o la unidad no matchea por código |
+| `FOCUS_UNIT` no hace nada | El `code` no existe en el 3D (match por código exacto, ≤30 chars) o tiene forma inválida (se ignora en silencio); revisen que sea el mismo de su lista de precios |
+| `FOCUS_UNIT` no resalta | El usuario cambió de piso a mano después (eso borra el resaltado); reenvíen el mensaje |
 | Estados viejos tras recargar | Deben mandar el `CONFIG` completo de nuevo tras `APP_READY` |
 
 ---
@@ -296,6 +337,18 @@ Su lado:
 - `embed-security.js` — con build de producción: el harness (origen no
   autorizado) solo recibe el `APP_READY` y su `CONFIG` es rechazado
   (badges locales intactos).
+- `focus-test.js` — `FOCUS_UNIT` end-to-end: entrada directa al piso de la
+  unidad con resaltado, cambio de piso estando adentro, borrado al cambiar a
+  mano y código inválido ignorado.
+- `formas-test.js` / `phone-test.js` — formas de ventana (21:9, 4:3,
+  vertical) y teléfono: contorno, badges dentro, cover+scroll en táctil y
+  selección de video 720p (`videos/720p/`) vs 1080p.
+- **Lectura interna `?debug=1`**: agregando ese parámetro a la URL del 3D
+  aparece una caja (esquina inferior derecha) con el viewport, la calidad de
+  video elegida (720p/1080p), el archivo en uso, estado, piso, foco e idioma.
+  Herramienta de prueba: el padre no puede leer el DOM del iframe (otro
+  origen), así que esa caja es la forma de verificar el comportamiento real.
+  El Showroom-Test la activa por defecto con un checkbox.
 
 ---
 
@@ -304,6 +357,10 @@ Su lado:
 - ~~**Fase 2**: wildcard `https://*.skaleon.ai` + `localhost:5173`~~ ✓ hecho.
 - ~~**Fase 3**: modo embebido~~ ✓ hecho.
 - ~~**Fase 4**: `?lang=es|en|pt` + sin Firebase ni Google Fonts embebido~~ ✓ hecho.
-- **Fase 5**: forma de la imagen (fondo cover + edificio entero al centro).
-- **Fase 6**: `FOCUS_UNIT`, videos 720p para móvil.
-- **Fase 7**: publicación en dominio propio con caché larga y CSP.
+- ~~**Fase 5**: forma de la imagen (fondo cover + edificio/plano contain)~~ ✓ hecho.
+- ~~**Fase 6**: `FOCUS_UNIT` + videos 720p para móvil~~ ✓ hecho
+  (`FOCUS_UNIT` §3.4; las transiciones se sirven desde `videos/720p/` cuando
+  la ventana es ≤767px o el puntero es táctil — `matchMedia`, elegido antes de
+  asignar el `src`).
+- **Fase 7**: publicación en dominio propio con caché larga y CSP
+  (bloqueada: falta definir el dominio y el hosting con headers).

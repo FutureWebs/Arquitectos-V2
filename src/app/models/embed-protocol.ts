@@ -33,6 +33,8 @@ export const TIPO_MENSAJE = {
   APP_READY: 'APP_READY',
   CONFIG: 'CONFIG',
   UNIT_SELECTED: 'UNIT_SELECTED',
+  /** showroom → 3D: "Ver en 3D" desde la ficha de una unidad (deseable). */
+  FOCUS_UNIT: 'FOCUS_UNIT',
 } as const;
 
 export type TipoMensaje = (typeof TIPO_MENSAJE)[keyof typeof TIPO_MENSAJE];
@@ -75,6 +77,11 @@ export interface AppReadyPayload {
 
 /** Payload enviado en UNIT_SELECTED (2.0): solo el código tocado. */
 export interface UnitSelectedPayload {
+  code: string;
+}
+
+/** Payload recibido en FOCUS_UNIT: abrir el piso de la unidad y resaltarla. */
+export interface FocusUnitPayload {
   code: string;
 }
 
@@ -121,6 +128,21 @@ export function esConfigMsg(msg: MensajeEmbed): msg is MensajeEmbed<ConfigPayloa
       (u as UnidadExterna).code.length > 0 &&
       (u as UnidadExterna).code.length <= CODIGO_MAX_LENGTH &&
       typeof (u as UnidadExterna).status === 'string'
+  );
+}
+
+/**
+ * Guard: ¿es un FOCUS_UNIT con forma válida? (code: string ≤30, como todo
+ * código de Skale On). Un payload inválido se ignora entero.
+ */
+export function esFocusUnitMsg(msg: MensajeEmbed): msg is MensajeEmbed<FocusUnitPayload> {
+  if (msg.type !== TIPO_MENSAJE.FOCUS_UNIT) return false;
+  const payload = msg.payload as FocusUnitPayload | null;
+  return (
+    !!payload &&
+    typeof payload.code === 'string' &&
+    payload.code.length > 0 &&
+    payload.code.length <= CODIGO_MAX_LENGTH
   );
 }
 
