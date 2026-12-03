@@ -5354,7 +5354,7 @@
       {
         "nivel": 20,
         "nombre": "19",
-        "planoFondoSvg": "fotos/Satelital/webp/Piso_19.webp",
+        "planoFondoSvg": "fotos/Satelital/webp/Piso_18.webp",
         "apartamentos": [
           {
             "id": "P19-Apto-5",
@@ -5557,7 +5557,7 @@
       {
         "nivel": 21,
         "nombre": "20",
-        "planoFondoSvg": "fotos/Satelital/webp/Piso_20.webp",
+        "planoFondoSvg": "fotos/Satelital/webp/Piso_18.webp",
         "apartamentos": [
           {
             "id": "P20-Apto-5",
@@ -5760,7 +5760,7 @@
       {
         "nivel": 22,
         "nombre": "21",
-        "planoFondoSvg": "fotos/Satelital/webp/Top_00.webp",
+        "planoFondoSvg": "fotos/Satelital/webp/Piso_18.webp",
         "apartamentos": [
           {
             "id": "P21-Apto-5",

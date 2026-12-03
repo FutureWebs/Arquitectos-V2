@@ -101,22 +101,24 @@ export class MainComponent {
   }
 
   // Contornos clickeables del edificio por perspectiva (coords en lienzo 1920x1080)
+  // Trazados actualizados de los SVGs nuevos (public/fotos/*_svg.svg): se
+  // reemplazaron cuando cambiaron videos y fotos, y se agregó la parada DETRAS.
   private readonly contornosEdificio: Record<Perspectiva, { d: string; x: number; y: number }> = {
     FRENTE: {
-      d: 'M245.513 0.511078L287.513 10.5111V43.5111L337.013 51.0111L319.513 692.011L131.013 800.011L21.0129 746.511L0.512878 76.0111L176.513 43.5111V13.5111L245.513 0.511078Z',
-      x: 783, y: 127
+      d: 'M0.519043 63.0045L30.519 789.005L146.019 855.005L338.019 720.005L362.019 48.0045L306.019 44.0045V8.00452L264.019 0.504517L190.019 8.00452V44.0045L0.519043 63.0045Z',
+      x: 778, y: 151
     },
     DERECHA: {
-      d: 'M342.015 11.5069L261.515 0.506927L217.515 9.50693V26.5069L107.515 7.50693L0.514542 26.5069L22.5145 669.507L231.015 766.507L317.515 721.007L342.015 11.5069Z',
-      x: 789, y: 151
+      d: 'M0.513 34.5L18.513 735L234.013 840.5L336.013 784.5L358.013 0.5H222.513V34.5H0.513Z',
+      x: 783, y: 158
     },
     IZQUIERDA: {
-      d: 'M47.0206 15.5108V49.5108L0.520599 42.0108L22.5206 682.011L121.021 738.011V766.511L136.021 760.011L173.021 780.511L325.521 692.511L344.521 18.5108L233.021 0.510803L169.521 11.0108L120.021 0.510803L47.0206 15.5108Z',
-      x: 783, y: 162
+      d: 'M355.014 52.5018L328.014 785.502L224.014 840.502L11.0144 743.002L8.51443 532.502L17.0144 528.502L0.514435 5.5018L49.5144 0.501801L120.514 5.5018V37.5018L355.014 52.5018Z',
+      x: 782, y: 156
     },
     DETRAS: {
-      d: 'M0.514542 26.5069L107.515 7.50693L217.515 26.5069V9.50693L261.515 0.506927L342.015 11.5069L317.515 721.007L231.015 766.507L22.5145 669.507L0.514542 26.5069Z',
-      x: 789, y: 151
+      d: 'M0.515104 44.5012L21.5151 750.001L139.015 805.501L336.015 685.501L354.015 33.0012L237.015 27.0012L187.515 31.0012V5.00122L136.515 0.501221L55.0151 5.00122V44.5012H0.515104Z',
+      x: 781, y: 165
     }
   };
 
@@ -162,17 +164,60 @@ export class MainComponent {
     'videos/videos-menu/Alto Panorama - video showroom (2).mp4'
   ];
 
-  // Video inicial de fondo (inicial_web.mp4): visible siempre que se esté en INICIO
-  // Oculto temporalmente (sin borrar nada): poner en true para restaurarlo
-  private readonly introVideoActivo: boolean = false;
+  // Portada en video (videos-menu/00_Portada.mp4): mientras el usuario no toca
+  // el botón de inicio, se reproduce en loop en estado INICIO (lógica de V1).
+  // Para ocultarlo: poner en false (sin borrar nada).
+  private readonly introVideoActivo: boolean = true;
+  /** Se pone en true2s después de terminar de cargar la página (ver ngOnInit). */
+  portadaLista = signal(false);
   mostrarIntroVideo = computed(() =>
-    this.introVideoActivo && this.estadoActual() === 'INICIO' && !this.isVideoPlaying()
+    this.introVideoActivo && this.portadaLista() &&
+    this.estadoActual() === 'INICIO' && !this.isVideoPlaying()
   );
 
   onIntroCanPlay(video: HTMLVideoElement) {
     if (video.paused) {
       video.muted = true;
       video.play().catch(() => {});
+    }
+  }
+
+  /**
+   * Mantiene la copia difuminada de la portada (los bordes laterales)
+   * sincronizada con el video principal: si se desfasan más de0.4s, la atrasa
+   * o adelanta. Así los bordes muestran el MISMO momento del video que el
+   * centro (p.ej. de noche) en vez de la foto estática.
+   */
+  sincronizarBackdropIntro(principal: HTMLVideoElement, copia: HTMLVideoElement) {
+    if (Math.abs(copia.currentTime - principal.currentTime) > 0.4) {
+      try {
+        copia.currentTime = principal.currentTime;
+      } catch {
+        /* sin metadata aún: se reintenta en el próximo timeupdate */
+      }
+    }
+  }
+
+  /**
+   * Copia difuminada del video de TRANSICIÓN (bordes laterales): se reproduce
+   * junto al principal y se re-sincroniza si se desfasa más de0.3s. Si el
+   * principal está en pausa (fin de la transición), la pausa — los bordes
+   * vuelven a la foto difuminada (backdropPoster).
+   */
+  sincronizarVideoBackdrop(copia: HTMLVideoElement) {
+    const principal = this.videoElement?.nativeElement;
+    if (!principal) return;
+    if (principal.paused) {
+      if (!copia.paused) copia.pause();
+      return;
+    }
+    if (copia.paused) copia.play().catch(() => {});
+    if (Math.abs(copia.currentTime - principal.currentTime) > 0.3) {
+      try {
+        copia.currentTime = principal.currentTime;
+      } catch {
+        /* sin metadata aún: se reintenta en el próximo timeupdate */
+      }
     }
   }
 
@@ -295,9 +340,15 @@ export class MainComponent {
   private configAplicada = 0;
 
   ngOnInit() {
+    // Al terminar de cargar la página: quita la carga y,2s después (el1s de
+    // V1 +1s extra pedido), habilita la portada en video (00_Portada.mp4).
+    const listo = () => {
+      this.isLoading.set(false);
+      setTimeout(() => this.portadaLista.set(true), 2000);
+    };
     const img = new Image();
-    img.onload = () => setTimeout(() => this.isLoading.set(false), 400);
-    img.onerror = () => this.isLoading.set(false);
+    img.onload = () => setTimeout(listo, 400);
+    img.onerror = listo;
     img.src = this.currentPoster();
 
     // Warm-up: precarga los pósters del 360 en idle (cubre también la transición de intro)
@@ -381,7 +432,7 @@ export class MainComponent {
       `${this.pathFotos}home.webp`,
       `${this.pathFotos}home_derecha.webp`,
       `${this.pathFotos}home_izquierda.webp`,
-      `${this.pathFotos}top.webp`,
+      `${this.pathFotos}Satelital/webp/Top_01.webp`,
     ];
     const cargar = () => this.mediaCache.precargarPosters(urls);
     if ('requestIdleCallback' in window) {
@@ -509,13 +560,13 @@ export class MainComponent {
   entrarEdificio(pisoDestino?: Floor) {
     const sequence: VideoStep[] = [];
     if (this.perspectivaActual() === 'DERECHA') {
-      sequence.push({ video: 'derecha_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
+      sequence.push({ video: 'derecha_top.mp4', poster: 'Satelital/webp/Top_01.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     } else if (this.perspectivaActual() === 'IZQUIERDA') {
-      sequence.push({ video: 'izquierda_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
+      sequence.push({ video: 'izquierda_top.mp4', poster: 'Satelital/webp/Top_01.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     } else if (this.perspectivaActual() === 'FRENTE') {
-      sequence.push({ video: 'home_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
+      sequence.push({ video: 'home_top.mp4', poster: 'Satelital/webp/Top_01.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     } else if (this.perspectivaActual() === 'DETRAS') {
-      sequence.push({ video: 'detras_top.mp4', poster: 'top.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
+      sequence.push({ video: 'detras_top.mp4', poster: 'Satelital/webp/Top_01.webp', targetState: 'ADENTRO', targetPerspectiva: 'FRENTE' });
     }
     const pisos = this.edificioCompleto();
     if (pisos.length > 0) {

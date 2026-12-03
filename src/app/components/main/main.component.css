@@ -36,6 +36,25 @@
   pointer-events: none;
 }
 
+/* Copia difuminada del video de transición: los bordes laterales siguen el
+   frame del video (cover+blur, mismas métricas que .backdrop-layer, sangrado
+   de40px). Va DESPUÉS en el DOM con el mismo z-index0: pinta encima de la
+   foto difuminada mientras hay video reproduciéndose (.inactive la oculta). */
+.video-backdrop {
+  position: fixed;
+  top: -40px;
+  left: -40px;
+  width: calc(100vw + 80px);
+  height: calc(100vh + 80px);
+  object-fit: cover;
+  filter: blur(30px);
+  z-index: 0;
+  pointer-events: none;
+}
+.video-backdrop.inactive {
+  opacity: 0;
+}
+
 /* Contenido principal (póster y video): CONTAIN — el edificio siempre
    ENTERO al centro, con margen en cualquier forma de ventana. */
 .background-video, .poster-layer {
@@ -67,6 +86,10 @@
 }
 
 /* --- Video de intro (inicial_web): detrás de todos los controles --- */
+/* Portada en video (00_Portada.mp4): sobre el póster (z1) — si no, la foto
+   la tapa — y debajo de todos los controles (ui50/top-bar100/carga200).
+   object-fit: contain → respeta los mismos bordes laterales que el resto de
+   la web (póster y videos de transición también son contain, pedido del PDF). */
 .intro-video {
   position: absolute;
   top: 0;
@@ -74,6 +97,24 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Copia difuminada del video de portada: llena los bordes laterales con el
+   MISMO contenido del video (mismas métricas que .backdrop-layer: cover+blur
+   con sangrado de40px), para que sigan el momento del video y no la foto.
+   Va en el mismo z-index0 que .backdrop-layer pero DESPUÉS en el DOM:
+   así pinta encima de la foto estática mientras la portada esté activa. */
+.intro-backdrop {
+  position: fixed;
+  top: -40px;
+  left: -40px;
+  width: calc(100vw + 80px);
+  height: calc(100vh + 80px);
+  object-fit: cover;
+  filter: blur(30px);
+  z-index: 0;
   pointer-events: none;
 }
 

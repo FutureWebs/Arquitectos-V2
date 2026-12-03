@@ -7,6 +7,19 @@
        alt=""
        aria-hidden="true" />
 
+  <!-- Copia difuminada del video de transición: los bordes laterales (contain)
+       muestran el MISMO frame del video en vez de la foto estática. Mismas
+       métricas que .backdrop-layer; inactive mientras no hay video reproduciéndose
+       (entonces se ve la foto difuminada de siempre). -->
+  <video #videoBackdrop
+         class="video-backdrop"
+         [class.inactive]="!isVideoPlaying()"
+         [src]="currentVideoUrl()"
+         autoplay muted playsinline
+         (timeupdate)="sincronizarVideoBackdrop(videoBackdrop)"
+         aria-hidden="true">
+  </video>
+
   @if (isLoading() && !embebido) {
     <div class="loading-screen">
       <div class="spinner"></div>
@@ -19,14 +32,26 @@
        [class.hidden]="posterOculto()"
        alt="" />
 
-  <!-- Video de intro (inicial_web): primer plano de fondo en estado INICIO -->
+  <!-- Portada en video (videos-menu/00_Portada.mp4): si el usuario no toca el
+       botón de inicio, se reproduce en loop mientras dura la pantalla de INICIO -->
   @if (mostrarIntroVideo()) {
+    <!-- Copia en cover+blur: los bordes laterales (contain) muestran el MISMO
+         momento del video en vez de la foto estática — si el video pasa a la
+         noche, los bordes también. Se sincroniza con el principal en timeupdate. -->
+    <video #introBackdrop
+           class="intro-backdrop"
+           src="videos/videos-menu/00_Portada.mp4"
+           autoplay muted loop playsinline
+           (canplay)="onIntroCanPlay(introBackdrop)"
+           aria-hidden="true">
+    </video>
     <video #introVideo
            class="intro-video"
-           src="videos/inicial_web.mp4"
+           src="videos/videos-menu/00_Portada.mp4"
            poster="fotos/intro.webp"
            autoplay muted loop playsinline
            (canplay)="onIntroCanPlay(introVideo)"
+           (timeupdate)="sincronizarBackdropIntro(introVideo, introBackdrop)"
            aria-hidden="true">
     </video>
   }
