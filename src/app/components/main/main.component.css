@@ -85,11 +85,13 @@
   pointer-events: none;
 }
 
-/* --- Video de intro (inicial_web): detrás de todos los controles --- */
 /* Portada en video (00_Portada.mp4): sobre el póster (z1) — si no, la foto
    la tapa — y debajo de todos los controles (ui50/top-bar100/carga200).
    object-fit: contain → respeta los mismos bordes laterales que el resto de
-   la web (póster y videos de transición también son contain, pedido del PDF). */
+   la web (póster y videos de transición también son contain, pedido del PDF).
+   La animación de aparición corre UNA sola vez al insertar el elemento
+   (transición foto → video): cuando el video termina y reinicia el loop NO
+   se vuelve a disparar. */
 .intro-video {
   position: absolute;
   top: 0;
@@ -99,6 +101,7 @@
   object-fit: contain;
   z-index: 2;
   pointer-events: none;
+  animation: portada-aparece 0.9s ease both;
 }
 
 /* Copia difuminada del video de portada: llena los bordes laterales con el
@@ -116,6 +119,44 @@
   filter: blur(30px);
   z-index: 0;
   pointer-events: none;
+  /* Misma aparición que el video principal (foto → video, una sola vez) */
+  animation: portada-aparece 0.9s ease both;
+}
+
+/* Transición de aparición de la portada: de opacidad0 a1. Al ser una
+   ANIMACIÓN (y no una transición de estado), corre solo cuando el elemento
+   entra en la página — los reinicios del loop no la re-disparan. */
+@keyframes portada-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Salida de la portada: fundido de0.6s hacia el video de transición
+   (intro.mp4) — transición video → video. Se cancela la animación de
+   entrada (fill: both mantendría opacidad1) para poder atenuar a0. */
+.intro-video.saliendo,
+.intro-backdrop.saliendo {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Velo blanco del top: enmascara el corte entre el video (fondo nítido) y
+   el plano de T (fondo blanco) al llegar y al salir. Entra rápido (0.35s)
+   para cubrir el corte y sale más suave (0.45s) para que el cambio se vea
+   gradual. z30: sobre póster (1)/portada (2)/videos, bajo overlay (40). */
+.velo-top {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 0.45s ease-out;
+}
+.velo-top.active {
+  opacity: 1;
+  transition: opacity 0.35s ease-in;
 }
 
 .loading-screen {
@@ -498,4 +539,28 @@
   padding: 6px 9px;
   text-align: right;
   white-space: nowrap;
+}
+
+
+/* --- Mobile en VERTICAL: como se veía ANTES del PDF (Fase 5) ---
+   El cliente pidió ignorar el "contenido entero con margen" en vertical:
+   el póster, los videos y la portada LLENAN la pantalla recortando (cover)
+   y el contorno usa max() — idéntico al comportamiento previo a la Fase 5.
+   En mobile HORIZONTAL y en escritorio queda el comportamiento actual
+   (contain + min(): contenido entero con margen). */
+@media (hover: none) and (orientation: portrait),
+       (pointer: coarse) and (orientation: portrait) {
+  .poster-layer,
+  .background-video {
+    object-fit: cover;
+  }
+
+  .intro-video {
+    object-fit: cover;
+  }
+
+  .zona-entrada__frame {
+    width: max(100vw, calc(100vh * 16 / 9));
+    height: max(100vh, calc(100vw * 9 / 16));
+  }
 }

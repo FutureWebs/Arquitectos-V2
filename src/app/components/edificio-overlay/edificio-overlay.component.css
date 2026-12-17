@@ -269,3 +269,26 @@
     font-size: 12px;
   }
 }
+
+
+/* --- Flash al cambiar de piso (lógica portada de V1) ---
+   Mientras dura, los SVGs de los deptos se ocultan (ver @if en el template)
+   para que la imagen nueva del piso y los SVGs aparezcan al mismo tiempo. */
+.floor-flash {
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 160ms ease-out, backdrop-filter 160ms ease-out, -webkit-backdrop-filter 160ms ease-out;
+}
+
+.floor-flash.active {
+  opacity: 1;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  transition: opacity 55ms ease-in, backdrop-filter 55ms ease-in, -webkit-backdrop-filter 55ms ease-in;
+}

@@ -34,12 +34,13 @@
 
   <!-- Portada en video (videos-menu/00_Portada.mp4): si el usuario no toca el
        botón de inicio, se reproduce en loop mientras dura la pantalla de INICIO -->
-  @if (mostrarIntroVideo()) {
+  @if (mostrarIntroVideo() || portadaSaliendo()) {
     <!-- Copia en cover+blur: los bordes laterales (contain) muestran el MISMO
          momento del video en vez de la foto estática — si el video pasa a la
          noche, los bordes también. Se sincroniza con el principal en timeupdate. -->
     <video #introBackdrop
            class="intro-backdrop"
+           [class.saliendo]="portadaSaliendo()"
            src="videos/videos-menu/00_Portada.mp4"
            autoplay muted loop playsinline
            (canplay)="onIntroCanPlay(introBackdrop)"
@@ -47,6 +48,7 @@
     </video>
     <video #introVideo
            class="intro-video"
+           [class.saliendo]="portadaSaliendo()"
            src="videos/videos-menu/00_Portada.mp4"
            poster="fotos/intro.webp"
            autoplay muted loop playsinline
@@ -64,6 +66,11 @@
          (timeupdate)="onVideoTimeUpdate()"
          (ended)="onVideoEnded()">
   </video>
+
+  <!-- Velo blanco: suaviza el corte entre el video (fondo nítido) y el plano
+       de T (fondo blanco) al llegar al top y al salir de él. Sobre póster y
+       videos (z30), debajo del overlay (z40) y de los controles. -->
+  <div class="velo-top" [class.active]="veloTop()"></div>
 
   <app-top-bar
     [mostrarMenuBtn]="true"

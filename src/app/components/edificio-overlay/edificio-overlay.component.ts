@@ -1,4 +1,4 @@
-import {Component, Input, Output, EventEmitter, ElementRef, ViewChild, SimpleChanges} from '@angular/core';
+import {Component, Input, Output, EventEmitter, ElementRef, ViewChild, SimpleChanges, signal} from '@angular/core';
 import {Apartment, Floor} from '../../models/building.models';
 import {codigoDeUnidad} from '../../models/embed-protocol';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -25,10 +25,45 @@ export class EdificioOverlay {
 
   @ViewChild('overlayContainer') overlayContainer!: ElementRef<HTMLDivElement>;
 
-// Cada vez que cambie 'isVisible' o cambie de piso/datos, llamamos a esto:
+  /** Flash al cambiar de piso (lógica portada de V1): mientras dura, los SVGs
+   *  de los deptos se ocultan para que la imagen nueva del piso y los SVGs
+   *  se carguen/aparezcan al mismo tiempo. */
+  isFloorFlashing = signal<boolean>(false);
+  private flashTimer: ReturnType<typeof setTimeout> | null = null;
+
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['floorData']) {
+      const prev: Floor | undefined = changes['floorData'].previousValue;
+      const curr: Floor | undefined = changes['floorData'].currentValue;
+
+      if (curr && prev && prev.nivel !== curr.nivel && this.isVisible) {
+        this.triggerFloorFlash();
+      }
+    }
+
     if ((changes['isVisible'] && this.isVisible) || (changes['floorData'] && this.isVisible)) {
       this.centerScrollToMiddle();
+    }
+  }
+
+  private triggerFloorFlash() {
+    if (this.flashTimer) {
+      clearTimeout(this.flashTimer);
+    }
+    this.isFloorFlashing.set(false);
+
+    requestAnimationFrame(() => {
+      this.isFloorFlashing.set(true);
+      this.flashTimer = setTimeout(() => {
+        this.isFloorFlashing.set(false);
+        this.flashTimer = null;
+      }, 150);
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.flashTimer) {
+      clearTimeout(this.flashTimer);
     }
   }
 

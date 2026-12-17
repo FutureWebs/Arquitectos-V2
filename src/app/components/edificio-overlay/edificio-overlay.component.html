@@ -6,6 +6,7 @@
   <div class="canvas-container" >
     <img [src]="floorData.planoFondoSvg" class="bg-img" [attr.alt]="'floor_alt' | translate"  />
 
+    @if (!isFloorFlashing()) {
     <svg class="interactive-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
 
       <!-- Polígonos interactivos (Paths SVG) -->
@@ -36,6 +37,12 @@
         }
       }
     </svg>
+    }
+
+    <!-- Velado sutil al cambiar de piso: mientras dura el flash, los SVGs de
+         los deptos no se pintan — así la imagen nueva del piso y los SVGs
+         aparecen al mismo tiempo (lógica portada de V1) -->
+    <div class="floor-flash" [class.active]="isFloorFlashing()"></div>
   </div>
 </div>
 
